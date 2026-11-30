@@ -32,6 +32,7 @@ Extend one preset in `tsconfig.json` and add the paths it leaves to the project.
 | `library`          | `base`    | Emits JavaScript with declarations and source maps |
 | `declaration-only` | `library` | Emits declaration files only                       |
 | `react`            | `base`    | Adds the DOM types and the JSX transform           |
+| `webworker`        | `base`    | Adds types for standard Web Workers                |
 
 ### base
 
@@ -124,5 +125,17 @@ Adds `DOM` and `DOM.Iterable` to `lib` and sets `jsx: "react-jsx"`.
 	"compilerOptions": {
 		"outDir": "dist"
 	}
+}
+```
+
+### webworker
+
+Uses `ESNext` and `WebWorker` for `lib`, without DOM globals such as `window` and `document`.
+Sets `module` to `ESNext` and allows imports with `.ts` extensions.
+If the project needs Cloudflare or Bun types, specify them in its own `types` option.
+
+```json
+{
+	"extends": "@yuu1111/tsconfig/webworker.json"
 }
 ```

@@ -37,7 +37,7 @@
     },
     "packages/config/tsconfig": {
       "name": "@yuu1111/tsconfig",
-      "version": "1.0.8",
+      "version": "1.1.0",
     },
     "packages/quality-check": {
       "name": "@yuu1111/quality-check",

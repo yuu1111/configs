@@ -68,7 +68,13 @@ afterAll(() => {
 	rmSync(fixtureDirectory, { recursive: true, force: true });
 });
 
-type Preset = "base" | "bun" | "react" | "library" | "declaration-only";
+type Preset =
+	| "base"
+	| "bun"
+	| "react"
+	| "library"
+	| "declaration-only"
+	| "webworker";
 
 function showConfig(preset: Preset, overrides: Record<string, unknown> = {}) {
 	const configPath = resolve(
@@ -142,6 +148,14 @@ describe("published tsconfig presets", () => {
 				moduleResolution: "bundler",
 				noEmit: true,
 				jsx: "react-jsx",
+			},
+			webworker: {
+				strict: true,
+				lib: ["esnext", "webworker"],
+				module: "esnext",
+				moduleResolution: "bundler",
+				allowImportingTsExtensions: true,
+				noEmit: true,
 			},
 			library: {
 				strict: true,

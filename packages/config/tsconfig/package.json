@@ -1,6 +1,6 @@
 {
 	"name": "@yuu1111/tsconfig",
-	"version": "1.0.8",
+	"version": "1.1.0",
 	"description": "Shared TypeScript configurations",
 	"homepage": "https://yuu1111.github.io/configs/packages/config/tsconfig/",
 	"repository": {
@@ -15,7 +15,8 @@
 		"bun.json",
 		"declaration-only.json",
 		"library.json",
-		"react.json"
+		"react.json",
+		"webworker.json"
 	],
 	"keywords": [
 		"tsconfig",

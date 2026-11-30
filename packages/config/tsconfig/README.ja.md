@@ -32,6 +32,7 @@ bun add -D @yuu1111/tsconfig
 | `library`          | `base`    | declarationとsource mapを出してJavaScriptをemitする |
 | `declaration-only` | `library` | declaration fileだけを出す                          |
 | `react`            | `base`    | DOM型とJSX transformを足す                          |
+| `webworker`        | `base`    | 標準のWeb Worker向けの型を使う                      |
 
 ### base
 
@@ -125,5 +126,17 @@ emitを有効にし、declaration、declaration map、source mapを出す
 	"compilerOptions": {
 		"outDir": "dist"
 	}
+}
+```
+
+### webworker
+
+`lib` は `ESNext` と `WebWorker` のみで、`window` や `document` などのDOMの型は含めない
+`module` は `ESNext` で、拡張子 `.ts` を含むimportを許可する
+CloudflareやBunの型が必要な場合は、利用側の `types` で指定する
+
+```json
+{
+	"extends": "@yuu1111/tsconfig/webworker.json"
 }
 ```
