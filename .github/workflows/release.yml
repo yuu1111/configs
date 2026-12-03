@@ -62,6 +62,10 @@ jobs:
               package_dir="packages/config/knip-config"
               release_version="${RELEASE_TAG#knip-config-v}"
               ;;
+            oxc-config-v*)
+              package_dir="packages/config/oxc-config"
+              release_version="${RELEASE_TAG#oxc-config-v}"
+              ;;
             *)
               echo "Unsupported release tag: $RELEASE_TAG" >&2
               exit 1

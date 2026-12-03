@@ -1,0 +1,8 @@
+{
+	"jsPlugins": [
+		"./plugin.js"
+	],
+	"rules": {
+		"yuu1111/no-unsafe-dynamic-discord-message": "warn"
+	}
+}

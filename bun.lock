@@ -9,6 +9,7 @@
         "@types/bun": "^1.4.3",
         "@yuu1111/biome-config": "workspace:*",
         "@yuu1111/knip-config": "workspace:*",
+        "@yuu1111/oxc-config": "workspace:*",
         "@yuu1111/quality-check": "workspace:*",
         "@yuu1111/tsconfig": "workspace:*",
         "knip": "^6.42.0",
@@ -20,7 +21,7 @@
     },
     "packages/config/biome-config": {
       "name": "@yuu1111/biome-config",
-      "version": "2.2.5",
+      "version": "2.2.9",
     },
     "packages/config/knip-config": {
       "name": "@yuu1111/knip-config",
@@ -33,6 +34,18 @@
       },
       "optionalPeers": [
         "knip",
+      ],
+    },
+    "packages/config/oxc-config": {
+      "name": "@yuu1111/oxc-config",
+      "version": "0.1.0",
+      "peerDependencies": {
+        "oxfmt": ">=0.74.0",
+        "oxlint": ">=1.89.0",
+      },
+      "optionalPeers": [
+        "oxfmt",
+        "oxlint",
       ],
     },
     "packages/config/tsconfig": {
@@ -515,6 +528,8 @@
     "@yuu1111/biome-config": ["@yuu1111/biome-config@workspace:packages/config/biome-config"],
 
     "@yuu1111/knip-config": ["@yuu1111/knip-config@workspace:packages/config/knip-config"],
+
+    "@yuu1111/oxc-config": ["@yuu1111/oxc-config@workspace:packages/config/oxc-config"],
 
     "@yuu1111/quality-check": ["@yuu1111/quality-check@workspace:packages/quality-check"],
 

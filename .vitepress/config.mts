@@ -18,6 +18,10 @@ const rewrites: Record<string, string> = {
 		"packages/config/knip-config/index.md",
 	"packages/config/knip-config/README.md":
 		"en/packages/config/knip-config/index.md",
+	"packages/config/oxc-config/README.ja.md":
+		"packages/config/oxc-config/index.md",
+	"packages/config/oxc-config/README.md":
+		"en/packages/config/oxc-config/index.md",
 	"packages/config/tsconfig/README.ja.md": "packages/config/tsconfig/index.md",
 	"packages/config/tsconfig/README.md": "en/packages/config/tsconfig/index.md",
 	"packages/quality-check/README.ja.md": "packages/quality-check/index.md",
@@ -165,6 +169,7 @@ export default defineConfig({
 							},
 							{ text: "biome-config", link: "/packages/config/biome-config/" },
 							{ text: "knip-config", link: "/packages/config/knip-config/" },
+							{ text: "oxc-config", link: "/packages/config/oxc-config/" },
 							{ text: "tsconfig", link: "/packages/config/tsconfig/" },
 						],
 					},
@@ -193,6 +198,10 @@ export default defineConfig({
 							{
 								text: "@yuu1111/knip-config",
 								link: "/en/packages/config/knip-config/",
+							},
+							{
+								text: "@yuu1111/oxc-config",
+								link: "/en/packages/config/oxc-config/",
 							},
 							{
 								text: "@yuu1111/tsconfig",

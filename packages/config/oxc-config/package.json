@@ -1,0 +1,43 @@
+{
+	"name": "@yuu1111/oxc-config",
+	"version": "0.1.0",
+	"description": "Shared Oxlint and Oxfmt configuration",
+	"homepage": "https://yuu1111.github.io/configs/packages/config/oxc-config/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yuu1111/configs.git",
+		"directory": "packages/config/oxc-config"
+	},
+	"type": "module",
+	"exports": {
+		"./oxfmt": {
+			"types": "./oxfmt.d.ts",
+			"default": "./oxfmt.js"
+		},
+		"./oxlint/plugin": "./oxlint/plugin.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"README.ja.md",
+		"oxfmt.d.ts",
+		"oxfmt.js",
+		"oxlint"
+	],
+	"keywords": [
+		"oxlint",
+		"oxfmt",
+		"config"
+	],
+	"peerDependencies": {
+		"oxfmt": ">=0.74.0",
+		"oxlint": ">=1.89.0"
+	},
+	"peerDependenciesMeta": {
+		"oxfmt": {
+			"optional": true
+		},
+		"oxlint": {
+			"optional": true
+		}
+	}
+}

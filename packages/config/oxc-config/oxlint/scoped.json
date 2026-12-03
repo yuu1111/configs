@@ -1,0 +1,5 @@
+{
+	"jsPlugins": [
+		"./plugin.js"
+	]
+}

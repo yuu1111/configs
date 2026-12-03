@@ -1,0 +1,9 @@
+{
+	"jsPlugins": [
+		"./plugin.js"
+	],
+	"rules": {
+		"yuu1111/require-fetch-abort-signal": "warn",
+		"yuu1111/require-abort-timeout-cleanup": "warn"
+	}
+}

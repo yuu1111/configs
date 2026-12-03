@@ -10,6 +10,7 @@ npmへ公開する共有設定と検査package
 | -------------------------------------------------------------------- | ----------------------------------------- |
 | [`@yuu1111/biome-config`](packages/config/biome-config/README.ja.md) | 共有の [Biome](https://biomejs.dev/) 設定 |
 | [`@yuu1111/knip-config`](packages/config/knip-config/README.ja.md)   | 共有の [Knip](https://knip.dev/) 設定     |
+| [`@yuu1111/oxc-config`](packages/config/oxc-config/README.ja.md)     | 共有のOxlintとOxfmt設定                   |
 | [`@yuu1111/quality-check`](packages/quality-check/README.ja.md)      | 検査engineを同梱する統合CLI               |
 | [`@yuu1111/tsconfig`](packages/config/tsconfig/README.ja.md)         | 共有のTypeScript設定                      |
 
