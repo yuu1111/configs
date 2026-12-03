@@ -55,8 +55,8 @@ bun add -D @yuu1111/biome-config @yuu1111/knip-config @yuu1111/oxc-config @yuu11
 }
 ```
 
-自作ruleは `@yuu1111/biome-config` の `plugins/*` と同じ検出をOxlintのJS pluginで行う
-GritQLのpluginはBiomeのlintを数倍遅くするため、Oxlintを使うprojectではBiome側の `plugins/*` をextendsしない
+自作ruleはOxlintのJS pluginとして `core`、`network`、`discord`、`scoped` の層に分けてある
+`@yuu1111/biome-config` 2.x の `plugins/*` から移るときは、各層を同名のOxlint presetへ置き換える
 
 ### oxfmt.config.ts
 

@@ -48,7 +48,7 @@ export default { ...yamlOnly };
 | `oxfmt` `yamlOnly` | `base` の対象をYAMLだけにし、Biomeと対象を分ける |
 
 `oxlint/*` のruleはすべて1つのJS plugin `yuu1111` に入り、presetはそのruleを有効にするだけになる
-`@yuu1111/biome-config` の `plugins/*` と同じ検出をGritQLではなくJS pluginで行い、Biomeのlintより速く走る
+`@yuu1111/biome-config` 2.xがGritQLのpluginとして配っていたruleを移したもので、2.xの `plugins/core`、`plugins/network`、`plugins/discord` はそれぞれ同名のpresetへ置き換える
 
 ### oxlint/core
 

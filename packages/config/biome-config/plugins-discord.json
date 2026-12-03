@@ -1,5 +1,0 @@
-{
-	"plugins": [
-		"./node_modules/@yuu1111/biome-config/plugins/discord/no-unsafe-dynamic-discord-message.grit"
-	]
-}
