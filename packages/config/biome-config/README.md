@@ -44,7 +44,7 @@ GritQL plugins made the Biome lint about twice as slow, and Oxlint runs the same
 | `markdown.formatter.enabled`                            | `true`                        |
 | `assist.source.organizeImports`                         | `on`                          |
 | `linter.rules.preset`                                   | `recommended`                 |
-| `nursery.noFloatingPromises`                            | `warn`                        |
+| `nursery.noFloatingPromises`                            | `off`                         |
 | `style.useImportsFirst`                                 | `error`                       |
 | `performance.noBarrelFile`, `performance.noReExportAll` | `error`                       |
 | `complexity.noExcessiveCognitiveComplexity`             | `warn`                        |
@@ -52,6 +52,9 @@ GritQL plugins made the Biome lint about twice as slow, and Oxlint runs the same
 | `style.useSingleVarDeclarator`                          | `error`                       |
 | `style.noNestedTernary`, `style.useErrorCause`          | `warn`                        |
 | `suspicious.noEmptyBlockStatements`                     | `warn`                        |
+
+`nursery.noFloatingPromises` uses type information and takes most of the Biome lint time.
+The `oxlint/base` preset of [`@yuu1111/oxc-config`](../oxc-config/README.md) reports the same problem as an error through `typescript/no-floating-promises`, so Biome leaves it off.
 
 ```json
 {

@@ -36,15 +36,15 @@ export default { ...yamlOnly };
 
 ## Presets
 
-| Preset             | Use case                                                         |
-| ------------------ | ---------------------------------------------------------------- |
-| `oxlint/base`      | `correctness` and `typescript/no-deprecated`                     |
-| `oxlint/core`      | 10 general-purpose rules                                         |
-| `oxlint/network`   | 2 rules for `fetch`                                              |
-| `oxlint/discord`   | 1 rule for Discord                                               |
-| `oxlint/scoped`    | Loads 2 rules that the project turns on for its own layers       |
-| `oxfmt` `base`     | Formatting aligned with the shared Biome configuration           |
-| `oxfmt` `yamlOnly` | `base` restricted to YAML so that it does not overlap with Biome |
+| Preset             | Use case                                                                         |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `oxlint/base`      | `correctness`, `typescript/no-deprecated`, and `typescript/no-floating-promises` |
+| `oxlint/core`      | 10 general-purpose rules                                                         |
+| `oxlint/network`   | 2 rules for `fetch`                                                              |
+| `oxlint/discord`   | 1 rule for Discord                                                               |
+| `oxlint/scoped`    | Loads 2 rules that the project turns on for its own layers                       |
+| `oxfmt` `base`     | Formatting aligned with the shared Biome configuration                           |
+| `oxfmt` `yamlOnly` | `base` restricted to YAML so that it does not overlap with Biome                 |
 
 Every `oxlint/*` rule lives in one JS plugin named `yuu1111`, and a preset only turns rules on.
 They replace the GritQL plugins that `@yuu1111/biome-config` 2.x shipped; swap `plugins/core`, `plugins/network`, and `plugins/discord` for the preset of the same name.

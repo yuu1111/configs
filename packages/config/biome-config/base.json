@@ -38,7 +38,7 @@
 				"noExcessiveCognitiveComplexity": "warn"
 			},
 			"nursery": {
-				"noFloatingPromises": "warn"
+				"noFloatingPromises": "off"
 			},
 			"performance": {
 				"noBarrelFile": "error",

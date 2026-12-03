@@ -536,6 +536,39 @@ describe("presets", () => {
 		);
 		expect(result.exitCode).not.toBe(0);
 	});
+
+	test("the base preset reports a floating promise as an error", () => {
+		// 型情報を使うruleはtsgolintを要し、Oxlintは作業directoryから上へnode_modulesを探すため、fixtureをrepoの中に置く
+		const directory = mkdtempSync(join(packageDirectory, ".fixture-"));
+		try {
+			writeFileSync(
+				join(directory, "fixture.ts"),
+				"declare function load(): Promise<number>;\nexport function run() {\n\tload();\n}\n",
+			);
+			writeFileSync(
+				join(directory, "tsconfig.json"),
+				JSON.stringify({ compilerOptions: { strict: true } }),
+			);
+			writeFileSync(
+				join(directory, ".oxlintrc.json"),
+				JSON.stringify({ extends: [join(installed, "oxlint", "base.json")] }),
+			);
+			const result = Bun.spawnSync(
+				[oxlintExecutable, "--type-aware", "--format=json", "fixture.ts"],
+				{ cwd: directory },
+			);
+			const parsed: { diagnostics: Diagnostic[] } = JSON.parse(
+				result.stdout.toString(),
+			);
+			const floating = parsed.diagnostics.find(
+				(diagnostic) => diagnostic.code === "typescript(no-floating-promises)",
+			);
+
+			expect(floating?.severity).toBe("error");
+		} finally {
+			rmSync(directory, { recursive: true, force: true });
+		}
+	});
 });
 
 describe("oxfmt presets", () => {

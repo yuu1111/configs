@@ -44,7 +44,7 @@ GritQLのpluginはBiomeのlintを約2倍遅くしていたが、Oxlintでは同�
 | `markdown.formatter.enabled`                            | `true`                     |
 | `assist.source.organizeImports`                         | `on`                       |
 | `linter.rules.preset`                                   | `recommended`              |
-| `nursery.noFloatingPromises`                            | `warn`                     |
+| `nursery.noFloatingPromises`                            | `off`                      |
 | `style.useImportsFirst`                                 | `error`                    |
 | `performance.noBarrelFile`、`performance.noReExportAll` | `error`                    |
 | `complexity.noExcessiveCognitiveComplexity`             | `warn`                     |
@@ -52,6 +52,9 @@ GritQLのpluginはBiomeのlintを約2倍遅くしていたが、Oxlintでは同�
 | `style.useSingleVarDeclarator`                          | `error`                    |
 | `style.noNestedTernary`、`style.useErrorCause`          | `warn`                     |
 | `suspicious.noEmptyBlockStatements`                     | `warn`                     |
+
+`nursery.noFloatingPromises` は型情報を使い、Biomeのlintの時間の大半を占める
+同じ検出は [`@yuu1111/oxc-config`](../oxc-config/README.ja.md) の `oxlint/base` が `typescript/no-floating-promises` としてerrorで行うため、Biome側では切る
 
 ```json
 {

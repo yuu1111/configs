@@ -37,15 +37,15 @@ export default { ...yamlOnly };
 
 ## Presets
 
-| Preset             | 用途                                             |
-| ------------------ | ------------------------------------------------ |
-| `oxlint/base`      | `correctness` と `typescript/no-deprecated`      |
-| `oxlint/core`      | 汎用のrule 10個                                  |
-| `oxlint/network`   | `fetch` のrule 2つ                               |
-| `oxlint/discord`   | Discordのrule 1つ                                |
-| `oxlint/scoped`    | Project側で対象層を選ぶrule 2つを読み込むだけ    |
-| `oxfmt` `base`     | Biomeの共有設定と揃えた書式                      |
-| `oxfmt` `yamlOnly` | `base` の対象をYAMLだけにし、Biomeと対象を分ける |
+| Preset             | 用途                                                                         |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `oxlint/base`      | `correctness`、`typescript/no-deprecated`、`typescript/no-floating-promises` |
+| `oxlint/core`      | 汎用のrule 10個                                                              |
+| `oxlint/network`   | `fetch` のrule 2つ                                                           |
+| `oxlint/discord`   | Discordのrule 1つ                                                            |
+| `oxlint/scoped`    | Project側で対象層を選ぶrule 2つを読み込むだけ                                |
+| `oxfmt` `base`     | Biomeの共有設定と揃えた書式                                                  |
+| `oxfmt` `yamlOnly` | `base` の対象をYAMLだけにし、Biomeと対象を分ける                             |
 
 `oxlint/*` のruleはすべて1つのJS plugin `yuu1111` に入り、presetはそのruleを有効にするだけになる
 `@yuu1111/biome-config` 2.xがGritQLのpluginとして配っていたruleを移したもので、2.xの `plugins/core`、`plugins/network`、`plugins/discord` はそれぞれ同名のpresetへ置き換える

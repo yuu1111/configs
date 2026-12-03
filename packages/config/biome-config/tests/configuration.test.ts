@@ -109,6 +109,15 @@ function readJson(file: string): JsonObject {
 }
 
 describe("published Biome configurations", () => {
+	test("leaves floating promises to the Oxlint preset", () => {
+		for (const file of ["base.json", "react.json"]) {
+			const config = readJson(join(packageDirectory, file));
+			expect(config).toMatchObject({
+				linter: { rules: { nursery: { noFloatingPromises: "off" } } },
+			});
+		}
+	});
+
 	test("published JSON has no schema version or nested extends and React contains base settings", () => {
 		const base = readJson(join(packageDirectory, "base.json"));
 		const react = readJson(join(packageDirectory, "react.json"));
