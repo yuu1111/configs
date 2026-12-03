@@ -21,7 +21,7 @@
     },
     "packages/config/biome-config": {
       "name": "@yuu1111/biome-config",
-      "version": "2.2.9",
+      "version": "3.0.0",
     },
     "packages/config/knip-config": {
       "name": "@yuu1111/knip-config",

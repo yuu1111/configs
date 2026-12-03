@@ -43,7 +43,7 @@ function readStringArray(record: JsonObject, key: string): string[] {
 	throw new Error(`${key} is not a string array`);
 }
 
-function createConsumer(configExport: "biome" | "react", ...presets: string[]) {
+function createConsumer(configExport: "biome" | "react") {
 	const consumerDirectory = mkdtempSync(
 		join(tmpdir(), "biome-config-consumer-"),
 	);
@@ -74,10 +74,7 @@ function createConsumer(configExport: "biome" | "react", ...presets: string[]) {
 	writeFileSync(
 		join(consumerDirectory, "biome.json"),
 		JSON.stringify({
-			extends: [
-				`@yuu1111/biome-config/${configExport}`,
-				...presets.map((preset) => `@yuu1111/biome-config/${preset}`),
-			],
+			extends: [`@yuu1111/biome-config/${configExport}`],
 		}),
 	);
 	writeFileSync(join(consumerDirectory, ".gitignore"), "node_modules/\n");
@@ -116,13 +113,7 @@ describe("published Biome configurations", () => {
 		const base = readJson(join(packageDirectory, "base.json"));
 		const react = readJson(join(packageDirectory, "react.json"));
 
-		for (const file of [
-			"base.json",
-			"react.json",
-			"plugins-core.json",
-			"plugins-network.json",
-			"plugins-discord.json",
-		]) {
+		for (const file of ["base.json", "react.json"]) {
 			const config = readJson(join(packageDirectory, file));
 			expect(config).not.toHaveProperty("$schema");
 			expect(config).not.toHaveProperty("extends");
@@ -249,42 +240,6 @@ describe("published Biome configurations", () => {
 		});
 	}
 
-	test("plugin presets load and apply through extends", () => {
-		const cases = [
-			{
-				preset: "plugins/core",
-				file: "forwarding.ts",
-				source: "const forwarded = 1\nexport default forwarded\n",
-				diagnostic: "Re-export is prohibited",
-			},
-			{
-				preset: "plugins/network",
-				file: "load.ts",
-				source:
-					"export async function load(url: string) {\n\treturn fetch(url)\n}\n",
-				diagnostic: "Pass an AbortSignal to external fetch calls",
-			},
-			{
-				preset: "plugins/discord",
-				file: "update.ts",
-				source: "interaction.update(content)\n",
-				diagnostic:
-					"Wrap dynamic Discord content in a payload that disables mentions",
-			},
-		] as const;
-
-		for (const { preset, file, source, diagnostic } of cases) {
-			const consumerDirectory = createConsumer("biome", preset);
-			try {
-				writeFileSync(join(consumerDirectory, file), source);
-				const result = runBiome(consumerDirectory, "lint", file);
-				expect(result.output).toContain(diagnostic);
-			} finally {
-				rmSync(consumerDirectory, { recursive: true, force: true });
-			}
-		}
-	});
-
 	test("React export enables Tailwind CSS parsing", () => {
 		const consumerDirectory = createConsumer("react");
 		try {
@@ -302,5 +257,13 @@ describe("published Biome configurations", () => {
 		} finally {
 			rmSync(consumerDirectory, { recursive: true, force: true });
 		}
+	});
+});
+
+test("the package exports only the complete configurations", () => {
+	const manifest = readJson(join(packageDirectory, "package.json"));
+	expect(manifest.exports).toEqual({
+		"./biome": "./base.json",
+		"./react": "./react.json",
 	});
 });

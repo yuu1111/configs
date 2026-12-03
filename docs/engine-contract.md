@@ -151,5 +151,4 @@ review ledgerのschemaとhashの計算方法は変えない
 
 ## 未統合のもの
 
-- `biome` の `.grit` ルールはrule語彙を公開していない
 - `biome` `oxlint` `oxfmt` `typecheck` `knip` はbaselineと検出へ参加しない

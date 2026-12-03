@@ -1,6 +1,0 @@
-{
-	"plugins": [
-		"./node_modules/@yuu1111/biome-config/plugins/network/require-fetch-abort-signal.grit",
-		"./node_modules/@yuu1111/biome-config/plugins/network/require-abort-timeout-cleanup.grit"
-	]
-}

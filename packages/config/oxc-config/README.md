@@ -47,7 +47,7 @@ export default { ...yamlOnly };
 | `oxfmt` `yamlOnly` | `base` restricted to YAML so that it does not overlap with Biome |
 
 Every `oxlint/*` rule lives in one JS plugin named `yuu1111`, and a preset only turns rules on.
-The rules detect what the `plugins/*` layers of `@yuu1111/biome-config` detect, with a JS plugin instead of GritQL, and run faster than the Biome lint.
+They replace the GritQL plugins that `@yuu1111/biome-config` 2.x shipped; swap `plugins/core`, `plugins/network`, and `plugins/discord` for the preset of the same name.
 
 ### oxlint/core
 
