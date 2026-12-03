@@ -1,4 +1,3 @@
-import { collectFiles } from "../../utils/files";
 import type { FindingEngineContext } from "../contract";
 import type { OptInRuleId, RuleId } from "./rule-ids";
 import { DOCUMENT_EXTENSIONS, fixFiles } from "./scan";
@@ -10,7 +9,7 @@ import { DOCUMENT_EXTENSIONS, fixFiles } from "./scan";
  * @returns 実際にwriteしたfileの絶対path
  */
 export function fix(context: FindingEngineContext): string[] {
-	const files = collectFiles(context.targets, {
+	const files = context.sources.collect(context.targets, {
 		cwd: context.cwd,
 		extensions: DOCUMENT_EXTENSIONS,
 		includes: context.includes,

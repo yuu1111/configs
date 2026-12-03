@@ -1,4 +1,3 @@
-import { collectFiles } from "../../utils/files";
 import { applyRuleSeverities, type FindingEngineContext } from "../contract";
 import { type EngineReport, toReport } from "../report";
 import type { OptInRuleId, RuleId } from "./rule-ids";
@@ -22,7 +21,7 @@ export interface DocumentInspection {
  * @returns 検査したfileとerrorとwarningに分けた検出
  */
 export function inspect(context: FindingEngineContext): DocumentInspection {
-	const files = collectFiles(context.targets, {
+	const files = context.sources.collect(context.targets, {
 		cwd: context.cwd,
 		extensions: DOCUMENT_EXTENSIONS,
 		includes: context.includes,

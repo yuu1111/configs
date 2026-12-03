@@ -1,4 +1,5 @@
 import type { EngineReport, ReportFinding } from "./report";
+import type { SourceSet } from "./source/set";
 
 /**
  * 統合runnerがengineへ渡すrule選択
@@ -70,6 +71,11 @@ export interface FindingEngineContext {
 	 * 渡すrule選択
 	 */
 	rules: RuleSelection;
+
+	/**
+	 * 対象fileの収集と読み込みと構文解析を受け持つ層 1回の実行の中で全engineが同じ層を使う
+	 */
+	sources: SourceSet;
 
 	/**
 	 * 検査する対象path

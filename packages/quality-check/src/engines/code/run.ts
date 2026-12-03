@@ -1,4 +1,3 @@
-import { collectFiles } from "../../utils/files";
 import { applyRuleSeverities, type FindingEngineContext } from "../contract";
 import { toReport } from "../report";
 import type { RuleId } from "./rule-ids";
@@ -11,14 +10,19 @@ import { SUPPORTED_EXTENSIONS, scanFiles } from "./scan";
  * @returns errorとwarningに分けた検出
  */
 export function run(context: FindingEngineContext) {
-	const files = collectFiles(context.targets, {
+	const files = context.sources.collect(context.targets, {
 		cwd: context.cwd,
 		extensions: SUPPORTED_EXTENSIONS,
 		includes: context.includes,
 	});
 	return toReport(
 		applyRuleSeverities(
-			scanFiles(files, context.cwd, context.rules.disable as RuleId[]),
+			scanFiles(
+				files,
+				context.sources,
+				context.cwd,
+				context.rules.disable as RuleId[],
+			),
 			context.rules,
 		),
 	);

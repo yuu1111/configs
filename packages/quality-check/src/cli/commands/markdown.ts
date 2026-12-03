@@ -5,6 +5,7 @@ import { RULE_VOCABULARY } from "../../engines/catalog";
 import { snapshot, verify } from "../../engines/markdown/audit";
 import { fix } from "../../engines/markdown/fix";
 import { inspect } from "../../engines/markdown/run";
+import { createSourceSet } from "../../engines/source/set";
 import { normalizePath } from "../../utils/files";
 import { parseArgv, wantsHelp } from "../argv";
 import {
@@ -276,6 +277,7 @@ function runLint(options: DocumentOptions, cwd: string): number {
 			error: [],
 			warn: [],
 		},
+		sources: createSourceSet(),
 		targets: options.targets.length > 0 ? options.targets : ["."],
 	};
 	if (options.write) {

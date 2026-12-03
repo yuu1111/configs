@@ -41,6 +41,30 @@ export interface CollectFilesOptions {
 }
 
 /**
+ * 順序付きglobを1度だけ組み立てた判定
+ */
+type IncludeMatcher = (path: string) => boolean;
+
+function includeMatcher(includes: readonly string[]): IncludeMatcher {
+	const entries = includes.map((entry) => {
+		const excluded = entry.startsWith("!");
+		return {
+			excluded,
+			glob: new Bun.Glob(excluded ? entry.slice(1) : entry),
+		};
+	});
+	return (path) => {
+		let included = false;
+		for (const entry of entries) {
+			if (entry.glob.match(path)) {
+				included = !entry.excluded;
+			}
+		}
+		return included;
+	};
+}
+
+/**
  * 相対pathが順序付きglobに選ばれるか 否定globは先に選んだ対象を除外し 後の肯定globで再び含められる
  *
  * @param path - 基準directoryからの相対path
@@ -48,22 +72,10 @@ export interface CollectFilesOptions {
  * @returns 選ばれるならtrue
  */
 export function isIncluded(path: string, includes: readonly string[]): boolean {
-	let included = false;
-	for (const entry of includes) {
-		const excluded = entry.startsWith("!");
-		const pattern = excluded ? entry.slice(1) : entry;
-		if (new Bun.Glob(pattern).match(path)) {
-			included = !excluded;
-		}
-	}
-	return included;
+	return includeMatcher(includes)(path);
 }
 
-function walk(
-	directory: string,
-	extensions: ReadonlySet<string>,
-	files: Set<string>,
-): void {
+function walk(directory: string, files: string[]): void {
 	for (const entry of readdirSync(directory, { withFileTypes: true })) {
 		if (entry.name.startsWith(".")) {
 			continue;
@@ -71,14 +83,26 @@ function walk(
 		const path = join(directory, entry.name);
 		if (entry.isDirectory()) {
 			if (!IGNORED_DIRECTORIES.has(entry.name)) {
-				walk(path, extensions, files);
+				walk(path, files);
 			}
 			continue;
 		}
-		if (entry.isFile() && extensions.has(extname(entry.name))) {
-			files.add(path);
+		if (entry.isFile()) {
+			files.push(path);
 		}
 	}
+}
+
+/**
+ * directory配下のfileを拡張子を問わずすべて返す 隠しentryと生成物のdirectoryは辿らない
+ *
+ * @param directory - 走査するdirectoryの絶対path
+ * @returns 配下にあるfileの絶対path一覧
+ */
+export function listFiles(directory: string): string[] {
+	const files: string[] = [];
+	walk(directory, files);
+	return files;
 }
 
 /**
@@ -86,14 +110,16 @@ function walk(
  *
  * @param targets - fileまたはディレクトリのpath一覧
  * @param options - 収集する拡張子と除外するpathの条件
+ * @param list - directory配下のfileを返す関数 走査結果を使い回すときに差し替える
  * @returns 拡張子に合い除外に該当しないfileの絶対path一覧
  */
 export function collectFiles(
-	targets: string[],
+	targets: readonly string[],
 	options: CollectFilesOptions,
+	list: (directory: string) => readonly string[] = listFiles,
 ): string[] {
 	const cwd = options.cwd ?? process.cwd();
-	const includes = options.includes ?? ["**"];
+	const matches = includeMatcher(options.includes ?? ["**"]);
 	const files = new Set<string>();
 	for (const target of targets) {
 		const absolute = resolve(cwd, target);
@@ -109,9 +135,13 @@ export function collectFiles(
 			}
 			continue;
 		}
-		walk(absolute, options.extensions, files);
+		for (const file of list(absolute)) {
+			if (options.extensions.has(extname(file))) {
+				files.add(file);
+			}
+		}
 	}
 	return [...files]
-		.filter((file) => isIncluded(normalizePath(relative(cwd, file)), includes))
+		.filter((file) => matches(normalizePath(relative(cwd, file))))
 		.sort();
 }

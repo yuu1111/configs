@@ -826,6 +826,55 @@ describe("orphan TSDoc", () => {
 		].join("\n");
 		expect(rulesOf(source, ["missing-doc"])).toEqual(["missing-doc"]);
 	});
+
+	test("does not attach a TSDoc comment across a trailing line comment", () => {
+		const source = [
+			"/** The value read by the loader */ // note",
+			"export const value = 1",
+		].join("\n");
+		expect(rulesOf(source, ["missing-doc"])).toEqual([
+			"missing-doc",
+			"orphan-doc",
+		]);
+	});
+
+	test("attaches a TSDoc comment that follows code on the same line", () => {
+		const source = [
+			"export const first = 1 /** The second value */",
+			"export const second = 2",
+		].join("\n");
+		expect(rulesOf(source, ["missing-doc"])).toEqual(["missing-doc"]);
+	});
+});
+
+describe("decorated declarations", () => {
+	test("reads the TSDoc above the decorator of a class member", () => {
+		const source = [
+			"export class Client {",
+			"\t/**",
+			"\t * Loads the record",
+			"\t */",
+			"\t@logged()",
+			"\tload(): void {}",
+			"}",
+		].join("\n");
+		expect(
+			scanSource(source, "src/sample.ts", ["missing-doc"], [], {
+				"missing-doc": "all",
+			}).map((finding) => [finding.rule, finding.line]),
+		).toEqual([["missing-doc", 1]]);
+	});
+
+	test("reads the TSDoc above a decorator written before export", () => {
+		const source = [
+			"/**",
+			" * The client",
+			" */",
+			"@injectable()",
+			"export class Client {}",
+		].join("\n");
+		expect(rulesOf(source, ["missing-doc"])).toEqual([]);
+	});
 });
 
 describe("object literal members", () => {

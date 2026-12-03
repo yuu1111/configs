@@ -18,7 +18,7 @@
 - engineの実装は `quality-check/src/engines/{code,comment,markdown,tsdoc}/` に直接置き、さらに `src/` を挟まない
 - engine契約とreportは `quality-check/src/engines/`、fileとJSONの低水準処理は `quality-check/src/utils/` に置く
 - testsは `quality-check/tests/{cli,config,runner,engines,utils,package}/` に責務を対応させ、engineのtestsは `tests/engines/{code,comment,markdown,tsdoc}/` に置く
-- 公開する `quality-check` が build 時に内部engine、共通処理とその依存を bundle し、runtime dependency を持たない
+- 公開する `quality-check` が build 時に内部engine、共通処理とその依存を bundle する native binding を持つ構文解析器 `oxc-parser` だけは bundle に native binding を畳み込めないため bundle せず、`dependencies` に minor を固定して置く
 - engineごとの `rule-ids.ts` に `RULE_IDS` `OPT_IN_RULE_IDS` `RULE_GROUPS` を置き import を持たせない
 - 検査するfileの拡張子を `FILE_EXTENSIONS` として `rule-ids.ts` へ置き、統合runnerが上書きでfileを分けるときに使う
 - ruleごとのoptionの語彙も `rule-ids.ts` の `RULE_OPTIONS` へ置く (`tsdoc` の `scope` とその選択肢)
@@ -29,7 +29,9 @@
 ### in-process 呼び出し
 
 - 検出engineは子プロセスではなく関数として呼ぶ
-- [contract.ts](../packages/quality-check/src/engines/contract.ts) の `FindingEngineContext` が `cwd` `includes` `rules` `targets` を渡す
+- [contract.ts](../packages/quality-check/src/engines/contract.ts) の `FindingEngineContext` が `cwd` `includes` `rules` `sources` `targets` を渡す
+- `sources` は [source/set.ts](../packages/quality-check/src/engines/source/set.ts) の `SourceSet` で、対象fileの収集 (`collect`)、読み込み (`read`)、oxc-parser による構文解析 (`parse`) を1回の実行の中でfileごとに1回だけ行う 統合runnerは1回の実行に1つ作り、全検出engineへ同じものを渡す
+- engineは対象fileを自分で走査・読み込み・構文解析せず `sources` を使う 構文エラーのfileは `parse` が null を返し、構文を使う検査の対象外になる
 - ruleごとの `options` は `RuleSelection` へ載せ 統合runnerが検証してから渡す engineは既定値へ倒して読む
 - `FindingEngine` は [report.ts](../packages/quality-check/src/engines/report.ts) の `EngineReport` を返す
 - 検出engineは終了codeを持たない 起動の失敗は例外にし 統合runnerがengineのerrorへ変換する

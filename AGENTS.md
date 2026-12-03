@@ -19,6 +19,7 @@ npm パッケージとして publish する
 - `packages/quality-check/src/engines/comment/` - comment と抑制の検査 (`comment`)
 - `packages/quality-check/src/engines/markdown/` - Markdownの機械的違反の検査と文体判断の検証記録 (`markdown`)
 - `packages/quality-check/src/engines/tsdoc/` - TSDoc の構文と公開契約の検査 (`tsdoc`)
+- `packages/quality-check/src/engines/source/` - 対象fileの収集・読み込み・oxc-parser による構文解析を1回の実行で1回ずつに抑える共通の層
 - `packages/quality-check/src/cli/` - routing、argv解析、コマンドの出力
 - `packages/quality-check/src/config/` - 設定の型、既定値、解析、rule解決、読込、移行、schema
 - `packages/quality-check/src/runner/` - engine実行、外部tool、baseline、検出の集約、対象fileの選択
@@ -26,7 +27,8 @@ npm パッケージとして publish する
 - `packages/quality-check/src/utils/` - fileとJSONの低水準処理だけ
 
 engineごとのdirectoryには実装を直接置き、さらに `src/` を挟まない
-testsは `packages/quality-check/tests/{cli,config,runner,engines,utils,package}/` に責務を対応させて置き、tests直下にtest fileを置かない engineごとのtestsは `tests/engines/{code,comment,markdown,tsdoc}/` に置き、package整合性は [workspace-bins.test.ts](packages/quality-check/tests/package/workspace-bins.test.ts) で保つ
+ruleとengineは互いに依存しない 対象の収集・読み込み・構文解析は `engines/source/` の層で1回だけ行い、engineは `FindingEngineContext` の `sources` から使う
+testsは `packages/quality-check/tests/{cli,config,runner,engines,utils,package}/` に責務を対応させて置き、tests直下にtest fileを置かない engineごとのtestsは `tests/engines/{code,comment,markdown,tsdoc,source}/` に置き、package整合性は [workspace-bins.test.ts](packages/quality-check/tests/package/workspace-bins.test.ts) で保つ
 
 内部moduleはbarrelや再exportを作らず、所有moduleから直接importする configはrunnerとCLIへ依存せず、runnerはCLIへ依存しない enginesはrunner、CLI、設定parserへ依存しない CLIだけが各層を組み合わせる metadata catalogは設定parserを読み込まない
 
@@ -36,7 +38,7 @@ testsは `packages/quality-check/tests/{cli,config,runner,engines,utils,package}
 
 - 共有設定は `packages/config/` にまとめ、統合CLIは `packages/quality-check/` に直接置く
 - root の devDependencies に `workspace:*` で、root の script と設定 file が使う自パッケージを参照する (シンボリックリンク用)
-- `quality-check` の build は `src/cli.ts` を依存込みで bundle し、公開 package に runtime dependency を持たせない
+- `quality-check` の build は `src/cli.ts` を依存込みで bundle する native binding を持つ構文解析器 (`oxc-parser`) だけは bundle に native binding を畳み込めないため `--external` にし、公開 package の `dependencies` に minor を固定して (`~0.x.y`) 置く それ以外の依存は今までどおり bundle する
 - 公開する check package の `bin` は commit した `bin/cli.js` を指し、そこで `dist/cli.js` の `run` を呼ぶ (Bun は install 時に target が存在しない workspace の `bin` を `node_modules/.bin` へ link しないため)
 - workspace の `bin` を変えるときは `bun.lock` の workspaces entry も同じ変更で更新する (Bun は既存 lockfile の workspaces を再計算しないため)
 
@@ -74,7 +76,7 @@ testsは `packages/quality-check/tests/{cli,config,runner,engines,utils,package}
 ## コマンド
 
 - `bun install` - 依存インストール + workspace リンク
-- `bun run build` - 内部engineと共通処理を依存込みで @yuu1111/quality-check へbundleする
+- `bun run build` - 内部engineと共通処理を依存込みで @yuu1111/quality-check へbundleする (`oxc-parser` は除く)
 - `bun run lint` - Biome と Oxlint のlintチェック
 - `bun run format:check` - Biome と Oxfmt のformatチェック
 - `bun run format` - Biome と Oxfmt の自動修正

@@ -1,11 +1,6 @@
 import type { Located, Severity } from "../findings";
-import {
-	type Declaration,
-	type DocComment,
-	type Position,
-	positionAt,
-	type Suppression,
-} from "./parse";
+import { type Position, positionAt } from "../source/position";
+import type { Declaration, DocComment, Suppression } from "./parse";
 import {
 	DEFAULT_SCOPE,
 	type OptInRuleId,

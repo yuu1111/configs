@@ -1,4 +1,3 @@
-import { collectFiles } from "../../utils/files";
 import { applyRuleSeverities, type FindingEngineContext } from "../contract";
 import { toReport } from "../report";
 import type { OptInRuleId, RuleId } from "./rule-ids";
@@ -44,7 +43,7 @@ function reportOf(findings: readonly Finding[], context: FindingEngineContext) {
  * @returns errorとwarningに分けた検出
  */
 export function run(context: FindingEngineContext) {
-	const files = collectFiles(context.targets, {
+	const files = context.sources.collect(context.targets, {
 		cwd: context.cwd,
 		extensions: SUPPORTED_EXTENSIONS,
 		includes: context.includes,
@@ -52,6 +51,7 @@ export function run(context: FindingEngineContext) {
 	return reportOf(
 		scanFiles(
 			files,
+			context.sources,
 			context.cwd,
 			context.rules.enable as OptInRuleId[],
 			context.rules.disable as RuleId[],

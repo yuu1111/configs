@@ -1,13 +1,6 @@
-import { parse } from "@babel/parser";
-import type { Comment, Node } from "@babel/types";
-
-/**
- * 1始まりの行と桁
- */
-export interface Position {
-	column: number;
-	line: number;
-}
+import type { Comment, Node } from "oxc-parser";
+import { leadingComments, nodeStart, type ParsedSource } from "../source/parse";
+import { type Position, positionAt } from "../source/position";
 
 /**
  * TSDocとして解釈する block comment の位置と本文
@@ -93,6 +86,10 @@ interface Context {
  */
 interface NodeShape {
 	arguments?: (Node | null)[];
+	params?: Node[];
+	parameter?: Node | null;
+	returnType?: { typeAnnotation?: Node | null } | null;
+	typeParameters?: Node | null;
 	body?: Node | Node[] | null;
 	callee?: Node | null;
 	declaration?: Node | null;
@@ -124,40 +121,30 @@ function shape(node: Node | null | undefined): NodeShape {
 }
 
 /**
- * 0始まりのoffsetを1始まりの行と桁へ変換する
- *
- * @param source - offsetを数える対象のsource文字列
- * @param offset - 行と桁へ変換する0始まりの文字位置
- * @returns 1始まりの行と桁
+ * 1fileの走査で共有する公開名とcomment一覧
  */
-export function positionAt(source: string, offset: number): Position {
-	const limit = Math.min(Math.max(offset, 0), source.length);
-	let line = 1;
-	let lineStart = 0;
-	for (let index = 0; index < limit; index += 1) {
-		if (source[index] === "\n") {
-			line += 1;
-			lineStart = index + 1;
-		}
-	}
-	return { column: limit - lineStart + 1, line };
+interface FileScope {
+	/**
+	 * 位置順のcomment一覧
+	 */
+	comments: readonly Comment[];
+
+	/**
+	 * 公開surfaceとして扱う宣言名
+	 */
+	exportedNames: ReadonlySet<string>;
 }
 
 function isDocComment(comment: Comment): boolean {
-	return comment.type === "CommentBlock" && comment.value.startsWith("*");
+	return comment.type === "Block" && comment.value.startsWith("*");
 }
 
-function docCommentOf(node: Node, source: string): DocComment | null {
-	const last = node.leadingComments?.at(-1);
+function docCommentOf(
+	leading: readonly Comment[],
+	source: string,
+): DocComment | null {
+	const last = leading.at(-1);
 	if (last === undefined || !isDocComment(last)) {
-		return null;
-	}
-	if (
-		last.start === null ||
-		last.start === undefined ||
-		last.end === null ||
-		last.end === undefined
-	) {
 		return null;
 	}
 	return {
@@ -175,18 +162,12 @@ function docCommentOf(node: Node, source: string): DocComment | null {
  * @returns 位置順のTSDoc comment一覧
  */
 function docCommentsOf(
-	comments: readonly Comment[] | null | undefined,
+	comments: readonly Comment[],
 	source: string,
 ): DocComment[] {
 	const docs: DocComment[] = [];
-	for (const comment of comments ?? []) {
-		if (
-			!isDocComment(comment) ||
-			comment.start === null ||
-			comment.start === undefined ||
-			comment.end === null ||
-			comment.end === undefined
-		) {
+	for (const comment of comments) {
+		if (!isDocComment(comment)) {
 			continue;
 		}
 		docs.push({
@@ -224,12 +205,12 @@ function parseDirective(
 /**
  * 宣言の前にあるcommentから抑制commentを集める
  */
-function suppressionsOf(node: Node, source: string): Suppression[] {
+function suppressionsOf(
+	leading: readonly Comment[],
+	source: string,
+): Suppression[] {
 	const suppressions: Suppression[] = [];
-	for (const comment of node.leadingComments ?? []) {
-		if (comment.start === null || comment.start === undefined) {
-			continue;
-		}
+	for (const comment of leading) {
 		let offset = comment.start + 2;
 		for (const line of comment.value.split("\n")) {
 			const directive = parseDirective(line);
@@ -254,7 +235,7 @@ function bindingName(node: Node | null | undefined): string | null {
 		case "RestElement":
 			return bindingName(node.argument);
 		case "TSParameterProperty":
-			return bindingName(node.parameter);
+			return bindingName(shape(node).parameter);
 		default:
 			return null;
 	}
@@ -272,10 +253,7 @@ function parameterNames(params: readonly Node[] | null | undefined): string[] {
 }
 
 function typeParameterNames(node: Node): string[] {
-	if (!("typeParameters" in node)) {
-		return [];
-	}
-	const declaration = node.typeParameters;
+	const declaration = shape(node).typeParameters;
 	if (
 		declaration === null ||
 		declaration === undefined ||
@@ -290,17 +268,8 @@ function typeParameterNames(node: Node): string[] {
  * 宣言の戻り値型をsourceから切り出す 注釈が無ければnullを返す
  */
 function returnTypeText(node: Node, source: string): string | null {
-	const annotation = (node as { returnType?: { typeAnnotation?: Node } | null })
-		.returnType;
-	const inner = annotation?.typeAnnotation;
-	if (
-		inner === null ||
-		inner === undefined ||
-		inner.start === null ||
-		inner.start === undefined ||
-		inner.end === null ||
-		inner.end === undefined
-	) {
+	const inner = shape(node).returnType?.typeAnnotation;
+	if (inner === null || inner === undefined) {
 		return null;
 	}
 	return source.slice(inner.start, inner.end);
@@ -320,14 +289,26 @@ function memberName(node: Node): string | null {
 	switch (key.type) {
 		case "Identifier":
 			return key.name;
-		case "NumericLiteral":
-		case "StringLiteral":
-			return String(key.value);
-		case "PrivateName":
-			return `#${key.id.name}`;
+		case "Literal":
+			return literalText(key);
+		case "PrivateIdentifier":
+			return `#${key.name}`;
 		default:
 			return null;
 	}
+}
+
+/**
+ * 文字列と数値のliteralを名前として読む
+ *
+ * @param node - 名前として読むliteral
+ * @returns literalの値の文字列 文字列と数値でなければnull
+ */
+function literalText(node: Node): string | null {
+	const value = (node as { value?: unknown }).value;
+	return typeof value === "string" || typeof value === "number"
+		? String(value)
+		: null;
 }
 
 function callableSymbol(
@@ -336,12 +317,10 @@ function callableSymbol(
 	node: Node,
 	source: string,
 ): DeclaredSymbol {
-	const params =
-		"params" in node && Array.isArray(node.params) ? node.params : [];
 	return {
 		kind,
 		name,
-		parameters: parameterNames(params),
+		parameters: parameterNames(shape(node).params),
 		returnType: returnTypeText(node, source),
 		typeParameters: typeParameterNames(node),
 	};
@@ -358,10 +337,46 @@ function declaredName(node: Node): string | null {
 	if (id?.type === "Identifier") {
 		return id.name;
 	}
-	if (id?.type === "StringLiteral") {
-		return String(id.value);
+	if (id?.type === "Literal") {
+		return literalText(id);
 	}
 	return null;
+}
+
+/**
+ * object literalのproperty1つ分のsymbolを返す methodとaccessorはmethod 関数を値に持つpropertyはfunctionになる
+ *
+ * @param node - symbolを取り出すproperty
+ * @param source - 宣言を切り出したsource文字列
+ * @returns propertyが宣言するsymbol
+ */
+function propertySymbolsOf(node: Node, source: string): DeclaredSymbol[] {
+	if (node.type !== "Property") {
+		return [];
+	}
+	const name = memberName(node);
+	if (name === null) {
+		return [];
+	}
+	const value = node.value;
+	if (node.method || node.kind !== "init") {
+		return [callableSymbol("method", name, value, source)];
+	}
+	if (
+		value.type === "ArrowFunctionExpression" ||
+		value.type === "FunctionExpression"
+	) {
+		return [callableSymbol("function", name, value, source)];
+	}
+	return [
+		{
+			kind: "property",
+			name,
+			parameters: [],
+			returnType: null,
+			typeParameters: [],
+		},
+	];
 }
 
 /**
@@ -373,18 +388,21 @@ function declaredName(node: Node): string | null {
  */
 function memberSymbolsOf(node: Node, source: string): DeclaredSymbol[] {
 	switch (node.type) {
-		case "ClassMethod":
-		case "ClassPrivateMethod":
-		case "ObjectMethod":
-		case "TSDeclareMethod":
+		case "MethodDefinition":
+		case "TSAbstractMethodDefinition": {
+			const name = memberName(node);
+			return name === null
+				? []
+				: [callableSymbol("method", name, node.value, source)];
+		}
 		case "TSMethodSignature": {
 			const name = memberName(node);
 			return name === null
 				? []
 				: [callableSymbol("method", name, node, source)];
 		}
-		case "ClassProperty":
-		case "ClassPrivateProperty":
+		case "PropertyDefinition":
+		case "TSAbstractPropertyDefinition":
 		case "TSPropertySignature": {
 			const name = memberName(node);
 			if (name === null) {
@@ -400,30 +418,8 @@ function memberSymbolsOf(node: Node, source: string): DeclaredSymbol[] {
 				},
 			];
 		}
-		case "ObjectProperty": {
-			const name = memberName(node);
-			if (name === null) {
-				return [];
-			}
-			const value = shape(node).value;
-			if (
-				value !== null &&
-				value !== undefined &&
-				(value.type === "ArrowFunctionExpression" ||
-					value.type === "FunctionExpression")
-			) {
-				return [callableSymbol("function", name, value, source)];
-			}
-			return [
-				{
-					kind: "property",
-					name,
-					parameters: [],
-					returnType: null,
-					typeParameters: [],
-				},
-			];
-		}
+		case "Property":
+			return propertySymbolsOf(node, source);
 		case "TSCallSignatureDeclaration":
 			return [callableSymbol("call", "call", node, source)];
 		case "TSConstructSignatureDeclaration":
@@ -597,12 +593,12 @@ function collectMemberNodes(
 	members: readonly Node[],
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	const nested: Context = { ...context, exported: false, topLevel: false };
 	for (const member of members) {
-		collectDeclaration(member, nested, member, source, exportedNames, out);
+		collectDeclaration(member, nested, member, source, scope, out);
 	}
 }
 
@@ -613,7 +609,7 @@ function collectTypeLiteralMembers(
 	node: Node,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	const annotation = shape(node).typeAnnotation;
@@ -624,7 +620,7 @@ function collectTypeLiteralMembers(
 		shape(annotation).members ?? [],
 		context,
 		source,
-		exportedNames,
+		scope,
 		out,
 	);
 }
@@ -636,13 +632,11 @@ function collectParameterTypeMembers(
 	node: Node,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
-	const params =
-		"params" in node && Array.isArray(node.params) ? node.params : [];
-	for (const parameter of params) {
-		let target = parameter as Node;
+	for (const parameter of shape(node).params ?? []) {
+		let target = parameter;
 		if (target.type === "TSParameterProperty") {
 			target = target.parameter;
 		}
@@ -662,7 +656,7 @@ function collectParameterTypeMembers(
 				shape(type).members ?? [],
 				context,
 				source,
-				exportedNames,
+				scope,
 				out,
 			);
 		}
@@ -676,7 +670,7 @@ function collectModuleBody(
 	node: Node,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	const body = shape(node).body;
@@ -685,11 +679,11 @@ function collectModuleBody(
 	}
 	const nested: Context = { ...context, exported: false, topLevel: false };
 	if (body.type === "TSModuleBlock") {
-		collectStatements(body, nested, source, exportedNames, out);
+		collectStatements(body, nested, source, scope, out);
 		return;
 	}
 	if (body.type === "TSModuleDeclaration") {
-		collectDeclaration(body, nested, body, source, exportedNames, out);
+		collectDeclaration(body, nested, body, source, scope, out);
 	}
 }
 
@@ -700,18 +694,12 @@ function collectDeclaratorExpressions(
 	node: Node,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	const nested: Context = { ...context, local: true, topLevel: false };
 	for (const declarator of shape(node).declarations ?? []) {
-		collectExpression(
-			shape(declarator).init,
-			nested,
-			source,
-			exportedNames,
-			out,
-		);
+		collectExpression(shape(declarator).init, nested, source, scope, out);
 	}
 }
 
@@ -721,7 +709,7 @@ function collectDeclaratorExpressions(
 function collectFunctionBody(
 	node: Node,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	const body = shape(node).body;
@@ -737,7 +725,7 @@ function collectFunctionBody(
 		body,
 		{ exported: false, local: true, topLevel: false },
 		source,
-		exportedNames,
+		scope,
 		out,
 	);
 }
@@ -751,7 +739,7 @@ function collectExpression(
 	node: Node | null | undefined,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	if (node === null || node === undefined) {
@@ -760,55 +748,36 @@ function collectExpression(
 	switch (node.type) {
 		case "ArrowFunctionExpression":
 		case "FunctionExpression":
-			collectParameterTypeMembers(node, context, source, exportedNames, out);
-			collectFunctionBody(node, source, exportedNames, out);
+			collectParameterTypeMembers(node, context, source, scope, out);
+			collectFunctionBody(node, source, scope, out);
 			return;
 		case "ClassExpression":
 		case "ObjectExpression":
-			collectMembers(node, context, source, exportedNames, out);
+			collectMembers(node, context, source, scope, out);
 			return;
 		case "ArrayExpression":
 			for (const element of shape(node).elements ?? []) {
-				collectExpression(element, context, source, exportedNames, out);
+				collectExpression(element, context, source, scope, out);
 			}
 			return;
 		case "CallExpression":
 		case "NewExpression":
-		case "OptionalCallExpression":
-			collectExpression(
-				shape(node).callee,
-				context,
-				source,
-				exportedNames,
-				out,
-			);
+			collectExpression(shape(node).callee, context, source, scope, out);
 			for (const argument of shape(node).arguments ?? []) {
-				collectExpression(argument, context, source, exportedNames, out);
+				collectExpression(argument, context, source, scope, out);
 			}
 			return;
 		case "MemberExpression":
-		case "OptionalMemberExpression":
-			collectExpression(
-				shape(node).object,
-				context,
-				source,
-				exportedNames,
-				out,
-			);
+			collectExpression(shape(node).object, context, source, scope, out);
 			return;
+		case "ChainExpression":
 		case "ParenthesizedExpression":
 		case "TSAsExpression":
 		case "TSInstantiationExpression":
 		case "TSNonNullExpression":
 		case "TSSatisfiesExpression":
 		case "TSTypeAssertion":
-			collectExpression(
-				shape(node).expression,
-				context,
-				source,
-				exportedNames,
-				out,
-			);
+			collectExpression(shape(node).expression, context, source, scope, out);
 			return;
 		default:
 			return;
@@ -822,32 +791,40 @@ function collectMembers(
 	node: Node,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
-	collectParameterTypeMembers(node, context, source, exportedNames, out);
+	collectParameterTypeMembers(node, context, source, scope, out);
 	const members = memberNodes(node);
 	if (members !== null) {
-		collectMemberNodes(members, context, source, exportedNames, out);
+		collectMemberNodes(members, context, source, scope, out);
 		return;
 	}
 	if (node.type === "TSTypeAliasDeclaration") {
-		collectTypeLiteralMembers(node, context, source, exportedNames, out);
+		collectTypeLiteralMembers(node, context, source, scope, out);
 		return;
 	}
 	if (node.type === "TSModuleDeclaration") {
-		collectModuleBody(node, context, source, exportedNames, out);
+		collectModuleBody(node, context, source, scope, out);
 		return;
 	}
 	if (node.type === "VariableDeclaration") {
-		collectDeclaratorExpressions(node, context, source, exportedNames, out);
+		collectDeclaratorExpressions(node, context, source, scope, out);
 		return;
 	}
-	if (node.type === "ObjectProperty") {
-		collectExpression(shape(node).value, context, source, exportedNames, out);
+	if (
+		node.type === "MethodDefinition" ||
+		node.type === "TSAbstractMethodDefinition"
+	) {
+		collectParameterTypeMembers(node.value, context, source, scope, out);
+		collectFunctionBody(node.value, source, scope, out);
 		return;
 	}
-	collectFunctionBody(node, source, exportedNames, out);
+	if (node.type === "Property") {
+		collectExpression(shape(node).value, context, source, scope, out);
+		return;
+	}
+	collectFunctionBody(node, source, scope, out);
 }
 
 /**
@@ -875,12 +852,14 @@ function collectDeclaration(
 	context: Context,
 	carrier: Node,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
-	const comment = docCommentOf(carrier, source);
-	const position = positionAt(source, carrier.start ?? 0);
-	const suppressions = suppressionsOf(carrier, source);
+	const start = nodeStart(carrier);
+	const leading = leadingComments(scope.comments, source, start);
+	const comment = docCommentOf(leading, source);
+	const position = positionAt(source, start);
+	const suppressions = suppressionsOf(leading, source);
 	for (const symbol of symbolsOf(node, source)) {
 		out.push({
 			...position,
@@ -888,12 +867,12 @@ function collectDeclaration(
 			comment,
 			exported:
 				context.exported ||
-				(context.topLevel && exportedNames.has(symbol.name)),
+				(context.topLevel && scope.exportedNames.has(symbol.name)),
 			local: context.local,
 			suppressions,
 		});
 	}
-	collectMembers(node, context, source, exportedNames, out);
+	collectMembers(node, context, source, scope, out);
 }
 
 /**
@@ -903,7 +882,7 @@ function collectStatement(
 	statement: Node,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	if (statement.type === "ExportAllDeclaration") {
@@ -917,7 +896,7 @@ function collectStatement(
 				{ ...context, exported: true },
 				statement,
 				source,
-				exportedNames,
+				scope,
 				out,
 			);
 		}
@@ -935,13 +914,13 @@ function collectStatement(
 				{ ...context, exported: true },
 				statement,
 				source,
-				exportedNames,
+				scope,
 				out,
 			);
 		}
 		return;
 	}
-	collectDeclaration(statement, context, statement, source, exportedNames, out);
+	collectDeclaration(statement, context, statement, source, scope, out);
 }
 
 /**
@@ -951,7 +930,7 @@ function collectStatements(
 	node: Node,
 	context: Context,
 	source: string,
-	exportedNames: ReadonlySet<string>,
+	scope: FileScope,
 	out: Declaration[],
 ): void {
 	const statements = shape(node).body;
@@ -959,7 +938,7 @@ function collectStatements(
 		return;
 	}
 	for (const statement of statements) {
-		collectStatement(statement, context, source, exportedNames, out);
+		collectStatement(statement, context, source, scope, out);
 	}
 }
 
@@ -1028,22 +1007,23 @@ function exportedNamesOf(program: Node): ReadonlySet<string> {
 /**
  * fileの宣言と、どの宣言にも付かなかったTSDocを集める 公開surfaceと関数本体の中かどうかを各宣言へ付ける
  *
- * @param source - 宣言を解析するsource文字列
- * @param fileName - tsxかどうかの判定に使うfile名
+ * @param parsed - 構文解析したprogramとcomment一覧
+ * @param source - programを解析したsource文字列
  * @returns 収集した宣言と孤児TSDoc
  */
 export function collectSource(
+	parsed: ParsedSource,
 	source: string,
-	fileName: string,
 ): CollectedSource {
-	const ast = fileName.endsWith(".tsx")
-		? parse(source, { plugins: ["typescript", "jsx"], sourceType: "module" })
-		: parse(source, { plugins: ["typescript"], sourceType: "module" });
-	const exportedNames = exportedNamesOf(ast.program);
+	const program = parsed.program;
+	const scope: FileScope = {
+		comments: parsed.comments,
+		exportedNames: exportedNamesOf(program),
+	};
 	const declarations: Declaration[] = [];
 	const context: Context = { exported: false, local: false, topLevel: true };
-	for (const statement of ast.program.body) {
-		collectStatement(statement, context, source, exportedNames, declarations);
+	for (const statement of program.body) {
+		collectStatement(statement, context, source, scope, declarations);
 	}
 	const used = new Set<number>();
 	for (const declaration of declarations) {
@@ -1051,7 +1031,7 @@ export function collectSource(
 			used.add(declaration.comment.start);
 		}
 	}
-	const docComments = docCommentsOf(ast.comments, source);
+	const docComments = docCommentsOf(parsed.comments, source);
 	const firstDoc = docComments[0];
 	if (firstDoc !== undefined && isFileLevelDoc(firstDoc, source)) {
 		used.add(firstDoc.start);

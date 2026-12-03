@@ -146,6 +146,28 @@ describe("source scanning", () => {
 	});
 });
 
+describe("comment sources", () => {
+	test("reads comments from a file that does not parse", () => {
+		expect(
+			scanSource("// TODO: remove\nfunction broken( {\n", "src/a.ts"),
+		).toHaveLength(1);
+	});
+
+	test("does not read a hashbang as a comment", () => {
+		expect(
+			scanSource("#!/usr/bin/env bun TODO\nexport const a = 1\n", "src/a.js"),
+		).toEqual([]);
+	});
+
+	test("ignores comment markers inside regex literals and templates", () => {
+		const source =
+			"const pattern = /[/*]/\nconst label = `// no`\n// TODO: yes\n";
+		expect(
+			scanSource(source, "src/a.ts").map((finding) => finding.line),
+		).toEqual([3]);
+	});
+});
+
 describe("disabled rules", () => {
 	test("drops a finding for a rule turned off by default", () => {
 		expect(

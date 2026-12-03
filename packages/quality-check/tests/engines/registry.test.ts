@@ -62,8 +62,24 @@ describe("engine contract", () => {
 		);
 	});
 
-	test("ships the bundled engines without runtime dependencies", () => {
+	test("ships the bundled engines with only the native parser as a runtime dependency", () => {
 		expect(qualityCheckManifest.peerDependencies).toBeUndefined();
-		expect(Object.keys(qualityCheckManifest.dependencies ?? {})).toEqual([]);
+		expect(Object.keys(qualityCheckManifest.dependencies ?? {})).toEqual([
+			"oxc-parser",
+		]);
+	});
+
+	test("pins the native parser to one minor version", () => {
+		const dependencies = qualityCheckManifest.dependencies;
+		const range = isJsonObject(dependencies)
+			? dependencies["oxc-parser"]
+			: undefined;
+		expect(range).toMatch(/^~0\.\d+\.\d+$/);
+	});
+
+	test("keeps the native parser out of the bundle", () => {
+		const scripts = qualityCheckManifest.scripts;
+		const build = isJsonObject(scripts) ? scripts.build : undefined;
+		expect(build).toContain("--external oxc-parser");
 	});
 });

@@ -1,6 +1,6 @@
 {
 	"name": "@yuu1111/quality-check",
-	"version": "7.0.3",
+	"version": "8.0.0",
 	"description": "Integrated quality check runner with the check engines built in",
 	"homepage": "https://yuu1111.github.io/configs/packages/quality-check/",
 	"repository": {
@@ -22,15 +22,16 @@
 		"schema.json"
 	],
 	"scripts": {
-		"build": "bun build src/cli.ts --target=bun --outdir=dist && bun run scripts/generate-schema.ts"
+		"build": "bun build src/cli.ts --target=bun --external oxc-parser --outdir=dist && bun run scripts/generate-schema.ts"
 	},
 	"keywords": [
 		"quality",
 		"lint"
 	],
+	"dependencies": {
+		"oxc-parser": "~0.161.0"
+	},
 	"devDependencies": {
-		"@babel/parser": "^8.0.7",
-		"@babel/types": "^8.0.6",
 		"@microsoft/tsdoc": "^0.17.1",
 		"mdast-util-from-markdown": "^2.0.2"
 	}

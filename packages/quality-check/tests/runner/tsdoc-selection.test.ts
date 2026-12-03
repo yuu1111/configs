@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { engineConfig, parseConfig } from "../../src/config/parse";
+import { createSourceSet } from "../../src/engines/source/set";
 import { run as runTsdoc } from "../../src/engines/tsdoc/run";
 
 const SOURCE = [
@@ -33,6 +34,7 @@ function rulesWith(rules: Record<string, unknown>): string[] {
 			cwd,
 			includes: section.includes,
 			rules: section.rules,
+			sources: createSourceSet(),
 			targets: ["sample.ts"],
 		});
 		return [...report.errors, ...report.warnings].map(

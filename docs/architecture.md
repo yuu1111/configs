@@ -9,7 +9,7 @@ engine が守る契約そのものは [engine の共通規約](engine-contract.m
 - 統合CLI [`@yuu1111/quality-check`](../packages/quality-check/README.ja.md) は `packages/quality-check/` に直接置く
 - 検査engineを1つのpackageへ統合したため、package階層ではCLIだけを囲む中間directoryは置かない
 - 4つのengineは `quality-check/src/engines/{code,comment,markdown,tsdoc}/` に実装を直接置き、さらに `src/` を挟まない
-- engine は共通のengine契約へ依存し、engine 同士は依存しない
+- ruleとengineは互いに依存しない 対象fileの収集・読み込み・構文解析は共通の層 `engines/source/` が1回の実行の中でfileごとに1回だけ行い、engineはengine契約からその結果を使う
 - testsは `quality-check/tests/{cli,config,runner,engines,utils,package}/` に責務を対応させ、engineごとのtestsは `tests/engines/{code,comment,markdown,tsdoc}/` に置く
 - packageとworkspace binの整合性は [workspace-bins.test.ts](../packages/quality-check/tests/package/workspace-bins.test.ts) で検査する
 
@@ -21,7 +21,7 @@ engine が守る契約そのものは [engine の共通規約](engine-contract.m
 
 実行処理は `runner/{run,external,baseline,findings,targets}.ts` に分ける engineの起動、外部toolの実行、baseline差分、検出の集約、対象fileの選択をrunnerが受け持ち、CLIのargv解析や表示処理を読み込まない
 
-engineをまたぐ定義は `engines/{catalog,contract,registry,findings,report,legacy-names}.ts` が持つ [catalog.ts](../packages/quality-check/src/engines/catalog.ts) はengine名、能力、rule語彙のmetadataを持ち、設定parserやengine実装の登録から分ける これによりmetadataの利用だけで設定全体のparserや検出実装を読み込まずに済む 4つのengineの検出処理と、importを持たないrule語彙はそのまま保つ
+engineをまたぐ定義は `engines/{catalog,contract,registry,findings,report,legacy-names}.ts` が持つ 対象fileの層は `engines/source/{set,parse,position}.ts` が持ち、`set.ts` が収集・読み込み・解析の結果を1回の実行の中で覚え、`parse.ts` が oxc-parser の呼び出しとノード直前のcommentの算出、`position.ts` がoffsetから行と桁への変換を受け持つ [catalog.ts](../packages/quality-check/src/engines/catalog.ts) はengine名、能力、rule語彙のmetadataを持ち、設定parserやengine実装の登録から分ける これによりmetadataの利用だけで設定全体のparserや検出実装を読み込まずに済む 4つのengineの検出処理と、importを持たないrule語彙はそのまま保つ
 
 依存はCLIから設定・runner・enginesへ、設定とrunnerから必要なengine契約・metadataへ向ける configはrunnerとCLIへ依存せず、runnerはCLIへ依存しない enginesはrunner、CLI、設定parserへ依存しない 各層を組み合わせるのはCLIの責務とする
 
@@ -35,7 +35,22 @@ schemaの生成scriptは [scripts/generate-schema.ts](../packages/quality-check/
 - engineと共通処理は同じpackageの内部moduleとして変更し、単独のversionやworkspace依存を管理しない
 - 以前の5つのprivate packageの `package.json` をなくし、公開単位と一致しないpackage境界の保守を減らす
 - `run` `fix` `audit` と import の無い `rule-ids.ts` の内部契約は保ち、packageの公開subpath exportsにはしない
-- 公開 package に runtime dependency を持たせないため、engine の依存は bundle へ畳み込む
+- engine の依存は bundle へ畳み込み、公開 package の runtime dependency を `oxc-parser` だけにする
+
+## 構文解析を共通の層で1回だけ行う理由
+
+- 以前は engine が別packageだった頃の名残で「engine 同士は依存しない」を守り、code と tsdoc が同じ TS file を別々に構文解析し、対象fileの走査も engine ごとに行っていた
+- 1つのpackageへ統合した後は重複の理由が無く、toramame-letter (1,279 file、2 core) では構文解析と走査の重複が4 engineの所要時間の大半を占めていた
+- そこで対象fileの収集・読み込み・構文解析を `engines/source/` の層へ寄せ、統合runnerが1回の実行に1つ作って全engineへ渡す 依存を避けるのはrule同士とengine同士の検査処理に限る
+- 構文解析は Babel から oxc-parser へ移した ESTree形のASTを返し、commentの一覧とmodule情報も1回の解析で得られる Babel はノードへ `leadingComments` を付けたが oxc は付けないため、tsdoc は comment 一覧と位置からノード直前の doc comment を求める
+- comment engine も構文解析で得た comment 一覧を使う 構文エラーで解析できないfileは comment の検査を落とさないよう、従来の字句走査で comment を拾う
+
+## oxc-parser だけを dependencies に置く理由
+
+- oxc-parser は Rust の native binding を platform ごとの optionalDependencies (`@oxc-parser/binding-<platform>`) として配る
+- `bun build` は loader の JS を bundle へ入れられるが、loader は実行時に platform の binding package を `require` するため、bundle だけでは動かない 全 platform の binding を1つの bundle へ畳み込む方法も無い
+- そのため build で `--external oxc-parser` にし、公開 package の `dependencies` に置いて利用者の install で platform の binding を入れる それ以外の依存は今までどおり bundle する
+- oxc-parser は 0.x で minor ごとに AST や API が変わりうるため、範囲は `~0.x.y` で minor を固定する
 
 ## 外部toolを子プロセスで呼ぶ理由
 

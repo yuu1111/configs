@@ -423,6 +423,52 @@ describe("class members", () => {
 		).toEqual([]);
 	});
 
+	test("measures a decorated member from its first decorator", () => {
+		const findings = scan(`class Client {
+	load() {
+		return 1
+	}
+
+	@logged()
+	@traced
+	save() {
+		return 2
+	}
+	@observable title = "x"
+}
+`);
+		expect(findings).toHaveLength(1);
+		expect(findings[0]).toMatchObject({
+			line: 11,
+			message:
+				"the property declaration title needs a single blank line before it",
+		});
+	});
+
+	test("measures an exported class from the decorator written before export", () => {
+		expect(
+			scan(`const first = 1
+
+@injectable()
+export class Client {}
+`),
+		).toEqual([]);
+	});
+
+	test("parses decorators and accessors in a JavaScript file", () => {
+		const findings = scan(
+			`@sealed
+class Client {
+	accessor title = "x"
+	load() {}
+}
+`,
+			"client.mjs",
+		);
+		expect(findings).toHaveLength(1);
+		expect(findings[0]?.message).toContain("load");
+	});
+
 	test("parses JSX in a tsx file", () => {
 		const findings = scan(
 			`export function App() {

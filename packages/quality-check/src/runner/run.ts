@@ -17,7 +17,8 @@ import {
 	isFindingEngine,
 } from "../engines/registry";
 import type { EngineReport } from "../engines/report";
-import { collectFiles, isIncluded, normalizePath } from "../utils/files";
+import { createSourceSet, type SourceSet } from "../engines/source/set";
+import { isIncluded, normalizePath } from "../utils/files";
 import {
 	type BaselineEntry,
 	type BaselineFile,
@@ -260,6 +261,7 @@ function exclusionPatterns(paths: readonly string[]): string[] {
  * @param engine - 検出engineの実装
  * @param configured - engineのsectionが持つ起動条件
  * @param options - 実行条件
+ * @param sources - 実行の中で全engineが共有する対象fileの層
  * @returns 上書きを適用した報告
  */
 function runWithOverrides(
@@ -267,6 +269,7 @@ function runWithOverrides(
 	engine: (context: FindingEngineContext) => EngineReport,
 	configured: RuleEngineOptions,
 	options: RunOptions,
+	sources: SourceSet,
 ): EngineReport {
 	const includes = [
 		...configured.includes,
@@ -278,10 +281,11 @@ function runWithOverrides(
 			cwd: options.cwd,
 			includes,
 			rules: configured.rules,
+			sources,
 			targets,
 		});
 	}
-	const files = collectFiles(targets, {
+	const files = sources.collect(targets, {
 		cwd: options.cwd,
 		extensions: new Set(RULE_VOCABULARY[name].extensions),
 		includes,
@@ -309,6 +313,7 @@ function runWithOverrides(
 			cwd: options.cwd,
 			includes: ["**"],
 			rules: group.rules,
+			sources,
 			targets: group.files,
 		}),
 	);
@@ -326,12 +331,13 @@ function runWithOverrides(
 function runFindingEngine(
 	name: FindingEngineName,
 	options: RunOptions,
+	sources: SourceSet,
 ): EngineResult {
 	const engine = (options.findingEngines ?? FINDING_ENGINES)[name];
 	const configured = options.config.config[name] ?? defaultRuleOptions();
 	const startedAt = performance.now();
 	try {
-		const report = runWithOverrides(name, engine, configured, options);
+		const report = runWithOverrides(name, engine, configured, options, sources);
 		const parsed = normalizeReport(name, report);
 		const promoted = options.config.failOnWarnings
 			? parsed.warnings.map(
@@ -363,14 +369,11 @@ function runFindingEngine(
 }
 
 async function runEngine(
-	name: EngineName,
+	name: ProcessEngineName,
 	options: RunOptions,
 	context: EngineCommandContext,
 	runner: EngineRunner,
 ): Promise<EngineResult> {
-	if (isFindingEngine(name)) {
-		return runFindingEngine(name, options);
-	}
 	const executable = (options.resolve ?? resolveExecutable)(
 		name,
 		options.cwd,
@@ -472,11 +475,12 @@ export async function runEngines(options: RunOptions): Promise<EngineResult[]> {
 			pending.set(name, runEngine(name, optionsFor(name), context, runner));
 		}
 	}
+	const sources = createSourceSet();
 	for (const name of names) {
 		if (isFindingEngine(name)) {
 			pending.set(
 				name,
-				Promise.resolve(runFindingEngine(name, optionsFor(name))),
+				Promise.resolve(runFindingEngine(name, optionsFor(name), sources)),
 			);
 		}
 	}
