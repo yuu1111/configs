@@ -10,6 +10,7 @@ npm パッケージとして publish する
 - `packages/config/biome-config` - @yuu1111/biome-config (共有 Biome 設定)
 - `packages/config/tsconfig` - @yuu1111/tsconfig (共有 TypeScript 設定)
 - `packages/config/knip-config` - @yuu1111/knip-config (共有 Knip 設定)
+- `packages/config/oxc-config` - @yuu1111/oxc-config (共有 Oxlint と Oxfmt 設定 自作ruleは `oxlint/plugin.js` の JS plugin 1つにまとめる)
 
 ### quality-check
 
@@ -50,6 +51,7 @@ testsは `packages/quality-check/tests/{cli,config,runner,engines,utils,package}
 - 検出engineは baseline を持たず、新規と解消済みの判定は統合CLIが1つの baseline file で行う
 - `markdown` の review ledger は `quality-check markdown <scan|check|lint>` として公開する
 - `.grit` を追加したら `plugins-<layer>.json` へ列挙する (`custom-rules.test.ts` が一覧の一致を検査している)
+- oxc-config の JS plugin へ rule を足したら `oxlint/<layer>.json` へ列挙する (`oxlint.test.ts` が全 rule がちょうど1つの preset に入ることを検査している) 対象層を選ぶ rule は `scoped` に置き、preset では有効にしない
 
 ## quality-check の設定
 
@@ -82,7 +84,7 @@ testsは `packages/quality-check/tests/{cli,config,runner,engines,utils,package}
 
 ## リリース
 
-- GitHub Release tag は `biome-config-vX.Y.Z`、`knip-config-vX.Y.Z`、`quality-check-vX.Y.Z`、`tsconfig-vX.Y.Z` のいずれか
+- GitHub Release tag は `biome-config-vX.Y.Z`、`knip-config-vX.Y.Z`、`oxc-config-vX.Y.Z`、`quality-check-vX.Y.Z`、`tsconfig-vX.Y.Z` のいずれか
 - npm publish はローカルで実行せず、`.github/workflows/release.yml` に任せる
 - バージョン更新は `bun pm version` を使う (`npm version` は workspace の reify でエラーになるため)
 

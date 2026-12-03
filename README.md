@@ -10,6 +10,7 @@ Shared configuration and check packages published to npm.
 | ----------------------------------------------------------------- | --------------------------------------------------- |
 | [`@yuu1111/biome-config`](packages/config/biome-config/README.md) | Shared [Biome](https://biomejs.dev/) configuration  |
 | [`@yuu1111/knip-config`](packages/config/knip-config/README.md)   | Shared [Knip](https://knip.dev/) configuration      |
+| [`@yuu1111/oxc-config`](packages/config/oxc-config/README.md)     | Shared Oxlint and Oxfmt configuration               |
 | [`@yuu1111/quality-check`](packages/quality-check/README.md)      | Integrated CLI with the check engines built into it |
 | [`@yuu1111/tsconfig`](packages/config/tsconfig/README.md)         | Shared TypeScript configurations                    |
 

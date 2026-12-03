@@ -173,17 +173,19 @@ interface ExecutedCommand {
 }
 
 /**
- * engineのコマンドを順に起動して出力をまとめる
+ * engineのコマンドを並行して起動し、出力を起動した順にまとめる
  */
 async function runCommands(
 	commands: string[][],
 	options: { cwd: string },
 	runner: EngineRunner,
 ): Promise<{ exitCode: number | null; output: string }> {
-	const executed: ExecutedCommand[] = [];
-	for (const command of commands) {
-		executed.push({ command, result: await runner(command, options) });
-	}
+	const executed: ExecutedCommand[] = await Promise.all(
+		commands.map(async (command) => ({
+			command,
+			result: await runner(command, options),
+		})),
+	);
 	const labeled = commands.length > 1;
 	const output = executed
 		.map(({ command, result }) => {
@@ -444,10 +446,13 @@ function baselineForEngine(
 }
 
 /**
- * 設定で有効なengineを順に起動する
+ * 設定で有効なengineを起動する
+ *
+ * 子プロセスのengineを先にすべて起動し、その間にin-processのengineを順に走らせる
+ * in-processのengineは同期処理で他のengineを待たせるため、子プロセスより後に始める
  *
  * @param options - 設定とrunnerを持つ実行条件
- * @returns 起動した順に並べたengineごとの実行結果
+ * @returns 設定の並びに揃えたengineごとの実行結果
  */
 export async function runEngines(options: RunOptions): Promise<EngineResult[]> {
 	const runner = options.runner ?? runEngineProcess;
@@ -457,12 +462,25 @@ export async function runEngines(options: RunOptions): Promise<EngineResult[]> {
 		config: options.config,
 		overrides: options.overrides,
 	};
-	const results: EngineResult[] = [];
+	const optionsFor = (name: EngineName): RunOptions => ({
+		...options,
+		baseline: baselineForEngine(options.baseline, name),
+	});
+	const pending = new Map<EngineName, Promise<EngineResult>>();
 	for (const name of names) {
-		const baseline = baselineForEngine(options.baseline, name);
-		results.push(
-			await runEngine(name, { ...options, baseline }, context, runner),
-		);
+		if (!isFindingEngine(name)) {
+			pending.set(name, runEngine(name, optionsFor(name), context, runner));
+		}
 	}
-	return results;
+	for (const name of names) {
+		if (isFindingEngine(name)) {
+			pending.set(
+				name,
+				Promise.resolve(runFindingEngine(name, optionsFor(name))),
+			);
+		}
+	}
+	return Promise.all(
+		names.map((name) => pending.get(name) as Promise<EngineResult>),
+	);
 }

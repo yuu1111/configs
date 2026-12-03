@@ -1,0 +1,17 @@
+{
+	"jsPlugins": [
+		"./plugin.js"
+	],
+	"rules": {
+		"yuu1111/no-reexports": "warn",
+		"yuu1111/no-placeholder-implementation": "error",
+		"yuu1111/no-incomplete-implementation": "warn",
+		"yuu1111/no-double-assertion": "error",
+		"yuu1111/no-type-safety-bypass": "warn",
+		"yuu1111/no-unsafe-errno-assertion": "warn",
+		"yuu1111/no-meaningless-test": "warn",
+		"yuu1111/no-tautological-assertion": "error",
+		"yuu1111/no-useless-abstraction": "warn",
+		"yuu1111/no-ternary-statement": "warn"
+	}
+}

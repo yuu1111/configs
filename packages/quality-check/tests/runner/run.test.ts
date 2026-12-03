@@ -565,6 +565,59 @@ describe("engine selection", () => {
 		expect(results.map((result) => result.name)).toEqual(["markdown"]);
 	});
 
+	test("starts every process engine before the in-process engines and keeps the configured order", async () => {
+		const events: string[] = [];
+		const releases: (() => void)[] = [];
+		const runner: EngineRunner = (command) => {
+			const name = command[1] ?? "";
+			events.push(`start ${name}`);
+			return new Promise((resolve) => {
+				releases.push(() => {
+					events.push(`end ${name}`);
+					resolve({ exitCode: 0, stderr: "", stdout: name });
+				});
+			});
+		};
+		const registry = emptyRegistry();
+		registry.comment = () => {
+			events.push("comment");
+			return { errors: [], warnings: [] };
+		};
+		const running = runEngines(
+			createOptions({
+				config: parseConfig(
+					{
+						comment: true,
+						knip: { args: ["knip"] },
+						oxlint: { args: ["oxlint"] },
+					},
+					"test",
+				),
+				findingEngines: registry,
+				resolve: (name) => `/bin/${name}`,
+				runner: (command, options) =>
+					runner([command[0] ?? "", command.at(-1) ?? ""], options),
+			}),
+		);
+		expect(events).toEqual(["start oxlint", "start knip", "comment"]);
+		for (const release of releases.reverse()) {
+			release();
+		}
+		const results = await running;
+
+		expect(events.slice(3)).toEqual(["end knip", "end oxlint"]);
+		expect(results.map((result) => result.name)).toEqual([
+			"oxlint",
+			"knip",
+			"comment",
+		]);
+		expect(results.map((result) => result.output)).toEqual([
+			"oxlint",
+			"knip",
+			"",
+		]);
+	});
+
 	test("rejects an engine that is not enabled", async () => {
 		await expect(
 			runEngines(createOptions({ selected: ["knip"] })),

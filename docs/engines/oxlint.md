@@ -18,6 +18,7 @@ bun add -D oxlint
 }
 ```
 
+共有の設定と自作ruleは [`@yuu1111/oxc-config`](../../packages/config/oxc-config/README.ja.md) にある
 追加の引数は `"oxlint": { "args": ["--config", ".oxlintrc.json"] }` と書ける
 ruleの選択と重大度はOxlint固有の設定で指定し、`quality.json` の `rules`、`includes`、`overrides` は受け取らない
 

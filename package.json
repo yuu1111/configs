@@ -21,6 +21,7 @@
 		"@types/bun": "^1.4.3",
 		"@yuu1111/biome-config": "workspace:*",
 		"@yuu1111/knip-config": "workspace:*",
+		"@yuu1111/oxc-config": "workspace:*",
 		"@yuu1111/quality-check": "workspace:*",
 		"@yuu1111/tsconfig": "workspace:*",
 		"knip": "^6.42.0",

@@ -36,7 +36,7 @@ quality-check oxfmt .
 ## Biomeとの分担
 
 BiomeとOxfmtを併用するときは、同じfileを両方でformatしないよう対象を分ける
-このrepoでは `.oxfmtrc.json` の次の設定でYAMLだけをOxfmtへ渡す
+[`@yuu1111/oxc-config`](../../packages/config/oxc-config/README.ja.md) の `yamlOnly` presetは次の設定でYAMLだけをOxfmtへ渡す
 
 ```json
 {
@@ -50,5 +50,6 @@ BiomeとOxfmtを併用するときは、同じfileを両方でformatしないよ
 ```
 
 `*` で一度除外し、directoryを辿れるように戻したうえで `.yaml` と `.yml` だけを対象へ戻す
+このrepoは `oxfmt.config.ts` でこのpresetを読む
 `bun run format:check` は検査し、`bun run format` は `oxfmt --write .` でYAMLを整形する
 engine共通の起動条件は [`quality-check` の設定](../../packages/quality-check/README.ja.md) にある

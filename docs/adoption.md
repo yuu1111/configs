@@ -10,6 +10,7 @@
 | [`@yuu1111/tsconfig`](../packages/config/tsconfig/README.ja.md)         | TypeScriptの共有設定            |
 | [`@yuu1111/biome-config`](../packages/config/biome-config/README.ja.md) | Biomeの共有設定                 |
 | [`@yuu1111/knip-config`](../packages/config/knip-config/README.ja.md)   | Knipの共有設定                  |
+| [`@yuu1111/oxc-config`](../packages/config/oxc-config/README.ja.md)     | OxlintとOxfmtの共有設定         |
 | [`@yuu1111/quality-check`](../packages/quality-check/README.ja.md)      | 検査engineをまとめて起動するCLI |
 
 `quality-check` は Biome、Oxlint、Oxfmt、`tsc`、Knip を子プロセスとして起動するため、有効にするtoolの本体を利用projectのdevDependenciesへ入れる
@@ -17,7 +18,7 @@
 
 ```bash
 bun add -D @biomejs/biome oxlint oxfmt knip typescript
-bun add -D @yuu1111/biome-config @yuu1111/knip-config @yuu1111/quality-check @yuu1111/tsconfig
+bun add -D @yuu1111/biome-config @yuu1111/knip-config @yuu1111/oxc-config @yuu1111/quality-check @yuu1111/tsconfig
 ```
 
 ## 共有設定を継承する
@@ -41,6 +42,28 @@ bun add -D @yuu1111/biome-config @yuu1111/knip-config @yuu1111/quality-check @yu
 		"@yuu1111/biome-config/biome"
 	]
 }
+```
+
+### .oxlintrc.json
+
+```json
+{
+	"extends": [
+		"./node_modules/@yuu1111/oxc-config/oxlint/base.json",
+		"./node_modules/@yuu1111/oxc-config/oxlint/core.json"
+	]
+}
+```
+
+自作ruleは `@yuu1111/biome-config` の `plugins/*` と同じ検出をOxlintのJS pluginで行う
+GritQLのpluginはBiomeのlintを数倍遅くするため、Oxlintを使うprojectではBiome側の `plugins/*` をextendsしない
+
+### oxfmt.config.ts
+
+```ts
+import { yamlOnly } from "@yuu1111/oxc-config/oxfmt";
+
+export default { ...yamlOnly };
 ```
 
 ### knip.ts
@@ -74,7 +97,7 @@ export default {
 ```
 
 BiomeとOxfmtを併用するときはformat対象を分ける
-このrepoではOxfmtをYAMLだけに限定し、除外を `.oxfmtrc.json` とignore fileで管理する
+このrepoではOxfmtを `yamlOnly` presetでYAMLだけに限定する
 Oxlintは `--ignore` を受け取るが、Oxfmtはskipを表示して受け取らない
 外部toolの結果はbaselineの対象外になる
 
