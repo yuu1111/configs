@@ -33,6 +33,6 @@
 		}
 	},
 	"devDependencies": {
-		"knip": "^6.34.0"
+		"knip": "^6.53.0"
 	}
 }

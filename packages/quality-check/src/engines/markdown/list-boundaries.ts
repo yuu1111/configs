@@ -20,7 +20,6 @@ export function listBlankLines(
 	source: string,
 	items: readonly MarkdownLine[],
 ): ListBlankLines {
-	// frontmatterの内容が本文のリストへ連結しないよう、行数を保って除く
 	const body = items.some((item) => item.region === "frontmatter")
 		? items
 				.map((item) => (item.region === "frontmatter" ? "" : item.line))

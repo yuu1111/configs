@@ -29,10 +29,10 @@
 		"lint"
 	],
 	"dependencies": {
-		"oxc-parser": "~0.161.0"
+		"oxc-parser": "~0.162.0"
 	},
 	"devDependencies": {
 		"@microsoft/tsdoc": "^0.17.1",
-		"mdast-util-from-markdown": "^2.0.2"
+		"mdast-util-from-markdown": "^2.1.0"
 	}
 }

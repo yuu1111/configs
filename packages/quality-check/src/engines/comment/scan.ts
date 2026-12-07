@@ -43,7 +43,6 @@ export function commentsOf(
 	source: string,
 ): CommentPiece[] {
 	if (parsed === null) {
-		// commentの検査は構文の正しさに依らないため、構文エラーのfileで検出を落とさないよう字句走査を残す
 		return extractComments(source);
 	}
 	const hashbang = source.startsWith("#!");

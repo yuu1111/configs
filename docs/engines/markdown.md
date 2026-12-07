@@ -98,6 +98,7 @@ BiomeのMarkdown整形はリスト直前の空行を削るため、併用する�
 `emphasis-marker`、`fence-style`、`list-marker-consistency`、`table-style`、`thematic-break-style` も整形できるが、有効にしたときだけ最初に見つけた流儀へ揃える
 
 次のruleは `--write` の後にもerrorとして残り、本文の判断が要る
+
 - `code-fence-language`
 - `descriptive-link-text`
 - `empty-link`

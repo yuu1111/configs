@@ -2,7 +2,7 @@
 	"name": "configs",
 	"private": true,
 	"scripts": {
-		"test": "bun test packages",
+		"test": "bun test",
 		"format": "biome check --write --unsafe . && oxfmt --write .",
 		"lint": "biome check . && oxlint --deny-warnings .",
 		"format:check": "biome format . && oxfmt --check .",
@@ -17,16 +17,16 @@
 		"packages/quality-check"
 	],
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.4",
-		"@types/bun": "^1.4.3",
+		"@biomejs/biome": "^2.6.10",
+		"@types/bun": "^1.4.5",
 		"@yuu1111/biome-config": "workspace:*",
 		"@yuu1111/knip-config": "workspace:*",
 		"@yuu1111/oxc-config": "workspace:*",
 		"@yuu1111/quality-check": "workspace:*",
 		"@yuu1111/tsconfig": "workspace:*",
-		"knip": "^6.42.0",
-		"oxfmt": "^0.74.0",
-		"oxlint": "^1.89.0",
+		"knip": "^6.53.0",
+		"oxfmt": "^0.82.0",
+		"oxlint": "^1.97.0",
 		"oxlint-tsgolint": "^7.0.2009",
 		"typescript": "^7.0.2",
 		"vitepress": "^1.6.4"

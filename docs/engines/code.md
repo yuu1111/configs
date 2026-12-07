@@ -41,6 +41,7 @@ opt-inのruleは無く、`preset` の `recommended` で両ruleが有効になる
 - classのproperty（`#name`、`accessor`、`declare`、`abstract`を含む）
 
 次のものは定義として扱わない
+
 - overload signatureとabstract method（本体を持たない宣言）
 - interfaceのmethod signature
 - object literalのmethod
