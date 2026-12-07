@@ -1,7 +1,9 @@
 import type { Context, ESTree, Plugin, Rule, Visitor } from "@oxlint/plugins";
 
 type Identifier = Extract<ESTree.Node, { type: "Identifier" }>;
+
 type Property = Extract<ESTree.ObjectPropertyKind, { type: "Property" }>;
+
 type Reportable = ESTree.Node | null | undefined;
 
 const DIAGNOSTIC_KEYS = new Set(["parent", "range", "start", "end", "loc"]);
