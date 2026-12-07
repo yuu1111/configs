@@ -10,29 +10,8 @@ import { type ParsedSource, parseSource } from "./parse";
  * 1回の実行の中で対象fileの収集と読み込みと構文解析を1回ずつに抑える層
  */
 export interface SourceSet {
-	/**
-	 * 対象pathから拡張子とglobに合うfileを集める directoryの走査結果は実行の中で使い回す
-	 *
-	 * @param targets - fileまたはdirectoryのpath一覧
-	 * @param options - 収集する拡張子と除外するpathの条件
-	 * @returns 合致したfileの絶対path一覧
-	 */
 	collect(targets: readonly string[], options: CollectFilesOptions): string[];
-
-	/**
-	 * fileを構文解析する 構文エラーのあるfileはnullになる
-	 *
-	 * @param file - 解析するfileの絶対path
-	 * @returns 解析結果 構文エラーがあればnull
-	 */
 	parse(file: string): ParsedSource | null;
-
-	/**
-	 * fileをUTF-8で読む
-	 *
-	 * @param file - 読むfileの絶対path
-	 * @returns fileの内容
-	 */
 	read(file: string): string;
 }
 

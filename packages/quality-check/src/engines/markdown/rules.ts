@@ -126,7 +126,6 @@ const PROHIBITED_LINK_TEXTS = new Set([
  * @returns 最初の句点の0始まりの位置 見つからなければ-1
  */
 export function findJapanesePeriod(line: string): number {
-	// リンク先を同じ長さの非表示記号へ置き換え、指摘の桁とラベルの末尾を保つ
 	const prose = line
 		.replace(
 			/\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g,

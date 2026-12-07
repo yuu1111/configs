@@ -4,6 +4,7 @@
 export const RULE_IDS = [
 	"blank-line-before-tags",
 	"deprecated-without-guidance",
+	"member-doc",
 	"missing-doc",
 	"missing-returns",
 	"orphan-doc",
@@ -30,6 +31,7 @@ export type RuleId = (typeof RULE_IDS)[number];
 export const OPT_IN_RULE_IDS = [
 	"blank-line-before-tags",
 	"deprecated-without-guidance",
+	"member-doc",
 	"missing-doc",
 	"missing-returns",
 	"param-order",
@@ -129,5 +131,5 @@ export const RULE_GROUPS = {
 		"param-untagged",
 		"type-param-untagged",
 	],
-	style: ["blank-line-before-tags", "single-line-doc"],
+	style: ["blank-line-before-tags", "member-doc", "single-line-doc"],
 } as const satisfies Record<string, readonly RuleId[]>;

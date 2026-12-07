@@ -63,23 +63,24 @@ object literal のメンバーは変数の初期化式から辿り、引数、�
 
 ## rule 一覧
 
-| Rule                          | Group          | 重大度  | Default | `scope`                  | 検出対象                                           |
-| ----------------------------- | -------------- | ------- | ------- | ------------------------ | -------------------------------------------------- |
-| `tsdoc-syntax`                | `correctness`  | error   | true    | -                        | TSDoc parserが返す構文メッセージ                   |
-| `param-mismatch`              | `correctness`  | error   | true    | -                        | signatureが宣言していないparameterを指す `@param`  |
-| `type-param-mismatch`         | `correctness`  | error   | true    | -                        | 宣言に無いtype parameterを指す `@typeParam`        |
-| `tsdoc-tag`                   | `correctness`  | warning | true    | -                        | TSDoc設定が定義していないtag                       |
-| `orphan-doc`                  | `correctness`  | warning | true    | -                        | どの宣言にも付いていないTSDoc comment              |
-| `suppression`                 | `suppressions` | error   | true    | -                        | 理由の無い抑制、未知のrule、ruleを書いていない抑制 |
-| `suppression-unused`          | `suppressions` | warning | true    | -                        | 何も抑制しない抑制                                 |
-| `missing-doc`                 | `completeness` | warning | false   | `exported`、`all`        | TSDoc commentの無い宣言                            |
-| `param-untagged`              | `completeness` | warning | false   | `exported`、`documented` | `@param` の無い宣言済みparameter                   |
-| `type-param-untagged`         | `completeness` | warning | false   | `exported`、`documented` | `@typeParam` の無い宣言済みtype parameter          |
-| `param-order`                 | `completeness` | warning | false   | `exported`、`documented` | 宣言順と違う `@param` の並び                       |
-| `missing-returns`             | `completeness` | warning | false   | `exported`、`documented` | `@returns` の無い値を返す関数                      |
-| `deprecated-without-guidance` | `completeness` | warning | false   | `exported`、`documented` | 代替先を示さない `@deprecated`                     |
-| `single-line-doc`             | `style`        | warning | false   | `exported`、`documented` | 1行で書いたTSDoc comment                           |
-| `blank-line-before-tags`      | `style`        | warning | false   | `exported`、`documented` | summaryの直下に書いたblock tag                     |
+| Rule                          | Group          | 重大度  | Default | `scope`                  | 検出対象                                                                      |
+| ----------------------------- | -------------- | ------- | ------- | ------------------------ | ----------------------------------------------------------------------------- |
+| `tsdoc-syntax`                | `correctness`  | error   | true    | -                        | TSDoc parserが返す構文メッセージ                                              |
+| `param-mismatch`              | `correctness`  | error   | true    | -                        | signatureが宣言していないparameterを指す `@param`                             |
+| `type-param-mismatch`         | `correctness`  | error   | true    | -                        | 宣言に無いtype parameterを指す `@typeParam`                                   |
+| `tsdoc-tag`                   | `correctness`  | warning | true    | -                        | TSDoc設定が定義していないtag                                                  |
+| `orphan-doc`                  | `correctness`  | warning | true    | -                        | どの宣言にも付いていないTSDoc comment                                         |
+| `suppression`                 | `suppressions` | error   | true    | -                        | 理由の無い抑制、未知のrule、ruleを書いていない抑制                            |
+| `suppression-unused`          | `suppressions` | warning | true    | -                        | 何も抑制しない抑制                                                            |
+| `missing-doc`                 | `completeness` | warning | false   | `exported`、`all`        | TSDoc commentの無い宣言                                                       |
+| `param-untagged`              | `completeness` | warning | false   | `exported`、`documented` | `@param` の無い宣言済みparameter                                              |
+| `type-param-untagged`         | `completeness` | warning | false   | `exported`、`documented` | `@typeParam` の無い宣言済みtype parameter                                     |
+| `param-order`                 | `completeness` | warning | false   | `exported`、`documented` | 宣言順と違う `@param` の並び                                                  |
+| `missing-returns`             | `completeness` | warning | false   | `exported`、`documented` | `@returns` の無い値を返す関数                                                 |
+| `deprecated-without-guidance` | `completeness` | warning | false   | `exported`、`documented` | 代替先を示さない `@deprecated`                                                |
+| `single-line-doc`             | `style`        | warning | false   | `exported`、`documented` | 1行で書いたTSDoc comment                                                      |
+| `blank-line-before-tags`      | `style`        | warning | false   | `exported`、`documented` | summaryの直下に書いたblock tag                                                |
+| `member-doc`                  | `style`        | warning | false   | -                        | class、interface、type literal、object literalのメンバーに付けたTSDoc comment |
 
 `correctness` は書かれたTSDocが正しいかを見る rule、`suppressions` は抑制の理由と使用状況を見る rule で、すべて既定で有効になる
 `suppressions` groupは `suppression` ruleと名前を分け、group全体と個別のruleを別々に指定できる
@@ -93,6 +94,12 @@ object literal のメンバーは変数の初期化式から辿り、引数、�
 
 `blank-line-before-tags` はsummaryと最初のblock tagの間に空の `*` 行を要求し、tagの並びを説明の1行下から始めさせる
 空行より下のtagは続けて並べ、summaryを持たずtagで始まるcommentは対象外にする
+
+`member-doc` はclass、interface、type literal、object literalのメンバーへ付けたTSDoc commentを報告する
+docは宣言本体だけに書き、メンバーの説明はその宣言のdocか通常のcommentへ寄せる
+enumのメンバーとnamespaceは対象外にする
+`scope` を取らず、書かれたTSDocがあるメンバーすべてを対象にする
+`missing-doc` の `scope` を `all` にするとメンバーへdocを要求するため、同時には使えない
 
 TSDocが定義していないtagは `tsdoc-tag` のwarningになる
 `@description` などの独自tagもそこで報告し、`correctness` groupの `tsdoc-tag` を `error` にするとすべてerrorへ上がる

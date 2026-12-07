@@ -4370,6 +4370,36 @@
 										}
 									]
 								},
+								"member-doc": {
+									"anyOf": [
+										{
+											"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+											"enum": [
+												"off",
+												"on",
+												"warn",
+												"error"
+											],
+											"type": "string"
+										},
+										{
+											"additionalProperties": false,
+											"properties": {
+												"level": {
+													"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+													"enum": [
+														"off",
+														"on",
+														"warn",
+														"error"
+													],
+													"type": "string"
+												}
+											},
+											"type": "object"
+										}
+									]
+								},
 								"missing-doc": {
 									"anyOf": [
 										{
@@ -5107,6 +5137,36 @@
 																	}
 																},
 																"type": "object"
+															}
+														},
+														"type": "object"
+													}
+												]
+											},
+											"member-doc": {
+												"anyOf": [
+													{
+														"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+														"enum": [
+															"off",
+															"on",
+															"warn",
+															"error"
+														],
+														"type": "string"
+													},
+													{
+														"additionalProperties": false,
+														"properties": {
+															"level": {
+																"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+																"enum": [
+																	"off",
+																	"on",
+																	"warn",
+																	"error"
+																],
+																"type": "string"
 															}
 														},
 														"type": "object"

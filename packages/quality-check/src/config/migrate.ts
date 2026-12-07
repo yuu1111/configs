@@ -97,14 +97,7 @@ const STYLE_SCOPE_RULES = ["blank-line-before-tags", "single-line-doc"];
  * 移行の結果
  */
 export interface MigrationResult {
-	/**
-	 * 移行後の設定
-	 */
 	config: JsonObject;
-
-	/**
-	 * 自動で直せず 手で直す必要がある箇所
-	 */
 	manual: string[];
 }
 
@@ -184,19 +177,8 @@ function moveGroup(
  * rules内のgroupまたはruleまたはpreset1件の移行結果
  */
 interface RuleMove {
-	/**
-	 * 新しい書式でもgroupとして残す値
-	 */
 	kept?: [string, unknown] | undefined;
-
-	/**
-	 * 手作業の案内
-	 */
 	manual?: string | undefined;
-
-	/**
-	 * rule直下へ移したrule値
-	 */
 	rules: JsonObject;
 }
 

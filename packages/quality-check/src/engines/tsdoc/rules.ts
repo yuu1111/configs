@@ -345,6 +345,17 @@ function styleFindings(
 			),
 		);
 	}
+	if (enabled.includes("member-doc") && declaration.member) {
+		findings.push(
+			finding(
+				"member-doc",
+				"warning",
+				file,
+				comment,
+				`The ${declaration.kind} ${declaration.name} is a member and must not have a TSDoc comment`,
+			),
+		);
+	}
 	if (enabled.includes("blank-line-before-tags")) {
 		const separation = tagSeparationFinding(declaration, file, comment, source);
 		if (separation !== null) {

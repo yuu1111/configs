@@ -24,16 +24,12 @@ export interface Suppression extends Position {
 export interface Declaration extends Position {
 	comment: DocComment | null;
 
-	/**
-	 * 公開surfaceに属する宣言か トップレベルのexportと別名exportがtrueになる
-	 */
 	exported: boolean;
 	kind: string;
 
-	/**
-	 * 関数本体の中にある宣言か
-	 */
 	local: boolean;
+
+	member: boolean;
 	name: string;
 	parameters: string[];
 	returnType: string | null;
@@ -47,9 +43,6 @@ export interface Declaration extends Position {
 export interface CollectedSource {
 	declarations: Declaration[];
 
-	/**
-	 * どの宣言の文書にもならなかったTSDoc comment
-	 */
 	orphans: DocComment[];
 }
 
@@ -65,19 +58,12 @@ interface DeclaredSymbol {
  * 宣言を走査するときの位置づけ
  */
 interface Context {
-	/**
-	 * トップレベルでexportされているか
-	 */
 	exported: boolean;
 
-	/**
-	 * 関数本体の中か
-	 */
 	local: boolean;
 
-	/**
-	 * トップレベルの文か
-	 */
+	member: boolean;
+
 	topLevel: boolean;
 }
 
@@ -124,14 +110,8 @@ function shape(node: Node | null | undefined): NodeShape {
  * 1fileの走査で共有する公開名とcomment一覧
  */
 interface FileScope {
-	/**
-	 * 位置順のcomment一覧
-	 */
 	comments: readonly Comment[];
 
-	/**
-	 * 公開surfaceとして扱う宣言名
-	 */
 	exportedNames: ReadonlySet<string>;
 }
 
@@ -596,7 +576,12 @@ function collectMemberNodes(
 	scope: FileScope,
 	out: Declaration[],
 ): void {
-	const nested: Context = { ...context, exported: false, topLevel: false };
+	const nested: Context = {
+		...context,
+		exported: false,
+		member: true,
+		topLevel: false,
+	};
 	for (const member of members) {
 		collectDeclaration(member, nested, member, source, scope, out);
 	}
@@ -723,7 +708,7 @@ function collectFunctionBody(
 	}
 	collectStatements(
 		body,
-		{ exported: false, local: true, topLevel: false },
+		{ exported: false, local: true, member: false, topLevel: false },
 		source,
 		scope,
 		out,
@@ -869,6 +854,7 @@ function collectDeclaration(
 				context.exported ||
 				(context.topLevel && scope.exportedNames.has(symbol.name)),
 			local: context.local,
+			member: context.member,
 			suppressions,
 		});
 	}
@@ -1021,7 +1007,12 @@ export function collectSource(
 		exportedNames: exportedNamesOf(program),
 	};
 	const declarations: Declaration[] = [];
-	const context: Context = { exported: false, local: false, topLevel: true };
+	const context: Context = {
+		exported: false,
+		local: false,
+		member: false,
+		topLevel: true,
+	};
 	for (const statement of program.body) {
 		collectStatement(statement, context, source, scope, declarations);
 	}

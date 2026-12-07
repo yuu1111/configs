@@ -28,14 +28,7 @@ function readRuleState(value: unknown, field: string): RuleState {
  * ruleの状態とoptionを実行前に解決した結果
  */
 interface ResolvedRules {
-	/**
-	 * ruleごとのoption
-	 */
 	options: Map<string, Record<string, string>>;
-
-	/**
-	 * ruleごとの状態
-	 */
 	states: Map<string, RuleState>;
 }
 

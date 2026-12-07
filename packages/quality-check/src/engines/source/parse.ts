@@ -13,10 +13,6 @@ import {
 export interface ParsedSource {
 	comments: Comment[];
 	module: EcmaScriptModule;
-
-	/**
-	 * ESTree形のprogram 初めて読んだときにASTを組み立てる
-	 */
 	readonly program: Program;
 }
 
@@ -25,7 +21,6 @@ function langOf(fileName: string): NonNullable<ParserOptions["lang"]> {
 		return "tsx";
 	}
 	if (/\.[cm]?ts$/.test(fileName)) {
-		// 拡張子から推測させると.d.tsはdtsになり実装を含む宣言fileを構文エラーとして検査から落とすため、推測に任せない
 		return "ts";
 	}
 	return fileName.endsWith(".jsx") ? "jsx" : "js";
@@ -68,7 +63,6 @@ export function nodeStart(node: Node): number {
 	const decorator: unknown = Array.isArray(decorators)
 		? decorators[0]
 		: undefined;
-	// oxcはexportの前のdecoratorをexportの範囲へ含めず、decoratorの前の空行とcommentを見落とすため、そのままの開始位置は使わない
 	return typeof decorator === "object" &&
 		decorator !== null &&
 		"start" in decorator &&

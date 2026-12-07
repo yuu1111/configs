@@ -72,29 +72,10 @@ export type EngineName = (typeof ENGINE_NAMES)[number];
  * engineが公開するrule語彙
  */
 export interface EngineVocabulary {
-	/**
-	 * engineが知る全rule
-	 */
 	all: readonly string[];
-
-	/**
-	 * engineが検査するfileの拡張子
-	 */
 	extensions: readonly string[];
-
-	/**
-	 * ruleをまとめたgroup
-	 */
 	groups: Record<string, readonly string[]>;
-
-	/**
-	 * 既定で実行しないrule
-	 */
 	optIn: readonly string[];
-
-	/**
-	 * ruleごとに受け取るoptionとその選択肢 受け取るruleが無ければundefined
-	 */
 	ruleOptions?: Partial<Record<string, Record<string, readonly string[]>>>;
 }
 
@@ -160,19 +141,8 @@ export function ruleOptionsOf(
  * engineが受け取る検出と起動条件
  */
 export interface EngineCapabilities {
-	/**
-	 * 追加の引数を受け取るか 受け取るengineは子プロセスで起動する
-	 */
 	args: boolean;
-
-	/**
-	 * 検出を返し baseline の対象になるか 検出engineはin-processで起動する
-	 */
 	findings: boolean;
-
-	/**
-	 * 受け取らない起動条件とその理由 受け取るときは undefined
-	 */
 	skipped: Partial<Record<"ignore" | "targets", string>>;
 }
 

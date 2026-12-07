@@ -41,5 +41,8 @@
 		"oxlint": {
 			"optional": true
 		}
+	},
+	"devDependencies": {
+		"@oxlint/plugins": "^1.97.0"
 	}
 }

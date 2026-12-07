@@ -966,6 +966,56 @@ describe("object literal members", () => {
 	});
 });
 
+describe("member-doc", () => {
+	const reported = (source: string) =>
+		rulesOf(source, ["member-doc"]).filter((rule) => rule === "member-doc");
+
+	test("reports a TSDoc comment on each kind of member", () => {
+		const source = [
+			"export interface Spec {",
+			"\t/** a */",
+			"\ta: string;",
+			"}",
+			"export type Alias = {",
+			"\t/** b */",
+			"\tb: string;",
+			"};",
+			"export class Box {",
+			"\t/** c */",
+			"\tc = 1;",
+			"\t/** d */",
+			"\td(): void {}",
+			"}",
+			"export const object = {",
+			"\t/** e */",
+			"\te: 1,",
+			"};",
+		].join("\n");
+		expect(reported(source)).toHaveLength(5);
+	});
+
+	test("ignores the declaration itself and members without a TSDoc comment", () => {
+		const source = [
+			"/** The spec */",
+			"export interface Spec {",
+			"\t// the flags",
+			"\tflags?: string[];",
+			"}",
+		].join("\n");
+		expect(reported(source)).toEqual([]);
+	});
+
+	test("ignores a declaration inside a function body", () => {
+		const source = [
+			"export function run(): void {",
+			"\t/** inner */",
+			"\tconst value = 1;",
+			"}",
+		].join("\n");
+		expect(reported(source)).toEqual([]);
+	});
+});
+
 describe("disabled rules", () => {
 	test("turns off a rule that is on by default", () => {
 		const source = [
@@ -994,6 +1044,14 @@ describe("opt-in rules", () => {
 			" * @deprecated Use runAsync instead",
 			" */",
 			"export function run(): void {}",
+		].join("\n"),
+		"member-doc": [
+			"export interface Spec {",
+			"\t/**",
+			"\t * the flags",
+			"\t */",
+			"\tflags?: string[];",
+			"}",
 		].join("\n"),
 		"missing-doc": "export const value = 1\n",
 		"missing-returns": [

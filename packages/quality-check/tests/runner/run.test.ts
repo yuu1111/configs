@@ -136,7 +136,6 @@ function createOptions(overrides: Partial<RunOptions>): RunOptions {
 }
 
 describe("rule overrides", () => {
-	// 検査対象ごとにengineが受け取ったrule選択と対象fileを記録する実装を返す
 	function recordingEngine(calls: { files: string[]; disable: string[] }[]) {
 		const registry = emptyRegistry();
 		registry.comment = (context) => {
