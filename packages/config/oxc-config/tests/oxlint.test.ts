@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { base, yamlOnly } from "../oxfmt.js";
+import { base, yamlOnly } from "../oxfmt";
 
 const packageDirectory = resolve(import.meta.dir, "..");
 const oxlintExecutable = resolve(
@@ -33,6 +33,21 @@ interface Manifest {
 const manifest: Manifest = JSON.parse(
 	readFileSync(join(packageDirectory, "package.json"), "utf8"),
 );
+const build = Bun.spawnSync(
+	[
+		resolve(
+			import.meta.dir,
+			"../../../../node_modules/.bin",
+			process.platform === "win32" ? "tsc.exe" : "tsc",
+		),
+		"-p",
+		packageDirectory,
+	],
+	{ cwd: packageDirectory },
+);
+if (build.exitCode !== 0) {
+	throw new Error(build.stdout.toString() + build.stderr.toString());
+}
 mkdirSync(installed, { recursive: true });
 for (const entry of [...manifest.files, "package.json"]) {
 	cpSync(join(packageDirectory, entry), join(installed, entry), {
@@ -538,7 +553,6 @@ describe("presets", () => {
 	});
 
 	test("the base preset reports a floating promise as an error", () => {
-		// 型情報を使うruleはtsgolintを要し、Oxlintは作業directoryから上へnode_modulesを探すため、fixtureをrepoの中に置く
 		const directory = mkdtempSync(join(packageDirectory, ".fixture-"));
 		try {
 			writeFileSync(

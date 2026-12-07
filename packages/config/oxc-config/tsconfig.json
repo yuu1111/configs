@@ -1,0 +1,12 @@
+{
+	"extends": "@yuu1111/tsconfig/library.json",
+	"compilerOptions": {
+		"rootDir": ".",
+		"outDir": "dist",
+		"declarationMap": false,
+		"sourceMap": false
+	},
+	"include": [
+		"oxfmt.ts"
+	]
+}

@@ -11,9 +11,16 @@ interface OxfmtPreset {
 /**
  * Biomeの共有設定と揃えた書式
  */
-export declare const base: OxfmtPreset;
+export const base: OxfmtPreset = {
+	useTabs: true,
+	singleQuote: false,
+	endOfLine: "lf",
+};
 
 /**
  * Biomeと併用するときにYAMLだけを対象にする書式
  */
-export declare const yamlOnly: OxfmtPreset;
+export const yamlOnly: OxfmtPreset = {
+	...base,
+	ignorePatterns: ["*", "!*/", "!*.yaml", "!*.yml"],
+};

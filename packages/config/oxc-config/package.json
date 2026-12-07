@@ -11,18 +11,20 @@
 	"type": "module",
 	"exports": {
 		"./oxfmt": {
-			"types": "./oxfmt.d.ts",
-			"default": "./oxfmt.js"
+			"types": "./dist/oxfmt.d.ts",
+			"default": "./dist/oxfmt.js"
 		},
 		"./oxlint/plugin": "./oxlint/plugin.js",
 		"./package.json": "./package.json"
 	},
 	"files": [
 		"README.ja.md",
-		"oxfmt.d.ts",
-		"oxfmt.js",
+		"dist",
 		"oxlint"
 	],
+	"scripts": {
+		"build": "tsc -p ."
+	},
 	"keywords": [
 		"oxlint",
 		"oxfmt",
