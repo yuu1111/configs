@@ -6,7 +6,7 @@
 		"format": "biome check --write --unsafe . && oxfmt --write .",
 		"lint": "biome check . && oxlint --deny-warnings .",
 		"format:check": "biome format . && oxfmt --check .",
-		"build": "bun run --filter '@yuu1111/quality-check' build",
+		"build": "bun run --filter '@yuu1111/oxc-config' --filter '@yuu1111/quality-check' build",
 		"check:quality": "bun run build && quality-check",
 		"docs:dev": "vitepress dev",
 		"docs:build": "vitepress build",

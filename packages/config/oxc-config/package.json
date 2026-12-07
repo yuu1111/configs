@@ -14,13 +14,13 @@
 			"types": "./dist/oxfmt.d.ts",
 			"default": "./dist/oxfmt.js"
 		},
-		"./oxlint/plugin": "./oxlint/plugin.js",
+		"./oxlint/plugin": "./dist/oxlint/plugin.js",
 		"./package.json": "./package.json"
 	},
 	"files": [
 		"README.ja.md",
 		"dist",
-		"oxlint"
+		"oxlint/*.json"
 	],
 	"scripts": {
 		"build": "tsc -p ."

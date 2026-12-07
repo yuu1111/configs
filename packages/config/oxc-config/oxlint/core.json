@@ -1,6 +1,6 @@
 {
 	"jsPlugins": [
-		"./plugin.js"
+		"../dist/oxlint/plugin.js"
 	],
 	"rules": {
 		"yuu1111/no-reexports": "warn",

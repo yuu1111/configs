@@ -10,7 +10,7 @@ npm パッケージとして publish する
 - `packages/config/biome-config` - @yuu1111/biome-config (共有 Biome 設定 自作ruleは置かず oxc-config の JS plugin に置く GritQL plugin は Biome の lint を約2倍遅くしたため廃止した)
 - `packages/config/tsconfig` - @yuu1111/tsconfig (共有 TypeScript 設定)
 - `packages/config/knip-config` - @yuu1111/knip-config (共有 Knip 設定)
-- `packages/config/oxc-config` - @yuu1111/oxc-config (共有 Oxlint と Oxfmt 設定 自作ruleは `oxlint/plugin.js` の JS plugin 1つにまとめる)
+- `packages/config/oxc-config` - @yuu1111/oxc-config (共有 Oxlint と Oxfmt 設定 自作ruleは `oxlint/plugin.ts` の JS plugin 1つにまとめる)
 
 ### quality-check
 
@@ -77,7 +77,7 @@ testsは `packages/quality-check/tests/{cli,config,runner,engines,utils,package}
 ## コマンド
 
 - `bun install` - 依存インストール + workspace リンク
-- `bun run build` - 内部engineと共通処理を依存込みで @yuu1111/quality-check へbundleする (`oxc-parser` は除く)
+- `bun run build` - 内部engineと共通処理を依存込みで @yuu1111/quality-check へbundleし、oxc-config の `oxfmt.ts` と `oxlint/plugin.ts` を `dist/` へ生成する (`oxc-parser` は除く) lint はこの `dist/` の plugin を読むため、`bun run lint` の前に実行する
 - `bun run lint` - Biome と Oxlint のlintチェック
 - `bun run format:check` - Biome と Oxfmt のformatチェック
 - `bun run format` - Biome と Oxfmt の自動修正

@@ -137,7 +137,9 @@ function isFunction(
 	);
 }
 
-function nearestFunctionBody(node: ESTree.Node): ESTree.FunctionBody | undefined {
+function nearestFunctionBody(
+	node: ESTree.Node,
+): ESTree.FunctionBody | undefined {
 	for (let current = node.parent; current; current = current.parent) {
 		if (
 			current.type === "FunctionDeclaration" ||
@@ -415,7 +417,8 @@ const noMeaninglessTest = rule("Disallow empty tests", (context) => ({
 function isComparable(value: ESTree.Argument): boolean {
 	return (
 		value.type === "Identifier" ||
-		(value.type === "Literal" && !("regex" in value && value.regex !== undefined))
+		(value.type === "Literal" &&
+			!("regex" in value && value.regex !== undefined))
 	);
 }
 
@@ -716,7 +719,7 @@ const noDirectResponse = rule(
 	},
 );
 
-const plugin: Plugin = {
+export default {
 	meta: { name: "yuu1111" },
 	rules: {
 		"no-reexports": noReexports,
@@ -735,6 +738,4 @@ const plugin: Plugin = {
 		"no-adapter-import": noAdapterImport,
 		"no-direct-response": noDirectResponse,
 	},
-};
-
-export default plugin;
+} satisfies Plugin;

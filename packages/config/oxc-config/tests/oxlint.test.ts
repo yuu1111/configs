@@ -50,9 +50,14 @@ if (build.exitCode !== 0) {
 }
 mkdirSync(installed, { recursive: true });
 for (const entry of [...manifest.files, "package.json"]) {
-	cpSync(join(packageDirectory, entry), join(installed, entry), {
-		recursive: true,
-	});
+	for (const path of new Bun.Glob(entry).scanSync({
+		cwd: packageDirectory,
+		onlyFiles: false,
+	})) {
+		cpSync(join(packageDirectory, path), join(installed, path), {
+			recursive: true,
+		});
+	}
 }
 writeFileSync(
 	join(consumerDirectory, "package.json"),
@@ -503,7 +508,7 @@ export const d = (body: unknown) => jsonResponse(body)
 describe("presets", () => {
 	test("every plugin rule belongs to exactly one preset", async () => {
 		const plugin: { default: { rules: Record<string, unknown> } } =
-			await import(join(packageDirectory, "oxlint/plugin.js"));
+			await import("../oxlint/plugin");
 		const scopedRules = ["no-adapter-import", "no-direct-response"];
 		const listed: string[] = [...scopedRules];
 		for (const preset of ["core", "network", "discord"]) {
