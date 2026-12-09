@@ -217,7 +217,7 @@ test("句点の位置を行と桁で報告する", () => {
 			column: 17,
 			file: "doc.md",
 			line: 1,
-			message: "a Japanese sentence does not end with a period",
+			message: "a Japanese sentence ends with a period",
 			rule: "japanese-period",
 			severity: "error",
 		},

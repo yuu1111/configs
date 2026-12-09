@@ -45,7 +45,7 @@ const MESSAGES: Record<RuleId, string> = {
 	"indented-code-block": "an indented code block is not a fence",
 	"japanese-comma":
 		"a Japanese sentence does not separate clauses with a half-width comma",
-	"japanese-period": "a Japanese sentence does not end with a period",
+	"japanese-period": "a Japanese sentence ends with a period",
 	"link-label-padding": "link text contains padding without meaning",
 	"list-blank-lines": "a list is not surrounded by blank lines",
 	"list-indent": "a list item is not indented like its level",

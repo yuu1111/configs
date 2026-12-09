@@ -7,8 +7,7 @@ import { SUPPORTED_EXTENSIONS, scanFiles } from "./scan";
 const RULE_MESSAGES: Record<string, string> = {
 	"broad-suppression": "file-wide suppression hides too much",
 	"cramped-comment": "a multi-line comment needs a blank line before it",
-	"japanese-period":
-		"a Japanese sentence in a comment does not end with a period",
+	"japanese-period": "a Japanese sentence in a comment ends with a period",
 	"placeholder-comment": "placeholder comment should be resolved or tracked",
 	"separator-comment": "decorative separator comment adds no information",
 	"undocumented-directive": "TypeScript directive needs a description",
