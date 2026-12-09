@@ -22,10 +22,11 @@ const MESSAGES: Record<RuleId, string> = {
 	"command-prompt": "a command prompt is shown without its output",
 	"consecutive-blank-lines":
 		"consecutive blank lines add spacing without meaning",
-	"date-anchored-statement": "a check date is not the identity of the subject",
+	"date-anchored-statement":
+		"a statement identifies its subject by a check date",
 	"descriptive-link-text": "link text does not describe its destination",
 	"duplicate-heading": "two headings in a document have the same text",
-	"emphasis-as-heading": "emphasis is not a heading",
+	"emphasis-as-heading": "emphasis alone stands in for a heading",
 	"emphasis-marker": "emphasis markers mix styles",
 	"emphasis-padding": "emphasis markers contain padding without meaning",
 	"empty-link": "a link has no text or no destination",
@@ -54,7 +55,7 @@ const MESSAGES: Record<RuleId, string> = {
 		"a list marker does not separate its content with a single space",
 	"ordered-list-marker": "ordered list markers mix numbering styles",
 	"reversed-link": "a link reverses brackets and parentheses",
-	"setext-heading": "a setext heading does not show its level",
+	"setext-heading": "a heading shows its level with an underline",
 	"single-top-level-heading": "a document has more than one top-level heading",
 	"single-trailing-newline": "a file does not end with a single newline",
 	"table-blank-lines": "a table is not surrounded by blank lines",

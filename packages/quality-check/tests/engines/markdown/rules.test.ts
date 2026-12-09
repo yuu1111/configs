@@ -93,7 +93,7 @@ test("確認した日を起点にした表現は警告にする", () => {
 			column: 1,
 			file: "doc.md",
 			line: 1,
-			message: "a check date is not the identity of the subject",
+			message: "a statement identifies its subject by a check date",
 			rule: "date-anchored-statement",
 			severity: "warning",
 		},
@@ -946,4 +946,10 @@ test("messageは要件の否定ではなく指摘の内容を述べる", () => {
 			"ordered-list-marker",
 		]),
 	).toBe("ordered list markers mix numbering styles");
+	expect(messageOf("見出し\n===\n", "setext-heading")).toBe(
+		"a heading shows its level with an underline",
+	);
+	expect(messageOf("**注意**\n", "emphasis-as-heading")).toBe(
+		"emphasis alone stands in for a heading",
+	);
 });
