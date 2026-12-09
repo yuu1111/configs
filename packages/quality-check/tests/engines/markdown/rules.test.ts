@@ -244,8 +244,7 @@ test("日本語に隣接する半角カンマを検出する", () => {
 			column: 4,
 			file: "doc.md",
 			line: 1,
-			message:
-				"a Japanese sentence does not separate clauses with a half-width comma",
+			message: "a Japanese sentence separates clauses with a half-width comma",
 			rule: "japanese-comma",
 			severity: "error",
 		},
@@ -307,7 +306,7 @@ test("最初の記号と違う箇条書き記号を検出する", () => {
 			column: 1,
 			file: "doc.md",
 			line: 2,
-			message: "unordered list markers do not mix styles",
+			message: "unordered list markers mix styles",
 			rule: "list-marker-consistency",
 			severity: "error",
 		},
@@ -909,4 +908,42 @@ test("--disableで追加した構文ruleの整形を取り消す", () => {
 		"- 親\n   - 子\n",
 	);
 	expect(fixSource(">   引用\n", [], ["blockquote-space"])).toBe(">   引用\n");
+});
+
+test("messageは要件の否定ではなく指摘の内容を述べる", () => {
+	const messageOf = (
+		source: string,
+		rule: string,
+		enabled: readonly OptInRuleId[] = [],
+	): string | undefined =>
+		lintSource(source, "doc.md", enabled).find(
+			(finding) => finding.rule === rule,
+		)?.message;
+	expect(messageOf("# 見出し。\n", "heading-trailing-punctuation")).toBe(
+		"a heading ends with punctuation",
+	);
+	expect(
+		messageOf("# 見出し\n\n[text](https://a.example)\n", "reversed-link"),
+	).toBeUndefined();
+	expect(
+		messageOf("# 見出し\n\n(text)[https://a.example]\n", "reversed-link"),
+	).toBe("a link reverses brackets and parentheses");
+	expect(
+		messageOf("# 見出し\n\n日本語, 文\n", "japanese-comma", ["japanese-comma"]),
+	).toBe("a Japanese sentence separates clauses with a half-width comma");
+	expect(
+		messageOf("# 見出し\n\n- a\n\n* b\n", "list-marker-consistency", [
+			"list-marker-consistency",
+		]),
+	).toBe("unordered list markers mix styles");
+	expect(
+		messageOf("# 見出し\n\n*a* and _b_\n", "emphasis-marker", [
+			"emphasis-marker",
+		]),
+	).toBe("emphasis markers mix styles");
+	expect(
+		messageOf("1. a\n1. b\n2. c\n", "ordered-list-marker", [
+			"ordered-list-marker",
+		]),
+	).toBe("ordered list markers mix numbering styles");
 });
