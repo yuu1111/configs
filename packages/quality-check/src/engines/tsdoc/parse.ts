@@ -29,7 +29,7 @@ export interface Declaration extends Position {
 
 	local: boolean;
 
-	member: boolean;
+	memberComment: Position | null;
 	name: string;
 	parameters: string[];
 	returnType: string | null;
@@ -201,6 +201,30 @@ function suppressionsOf(
 		}
 	}
 	return suppressions;
+}
+
+const TOOL_DIRECTIVE =
+	/^(?:@ts-(?:ignore|expect-error|check|nocheck)|biome-ignore(?:-all|-start|-end)?|(?:eslint|oxlint)-(?:disable(?:-next-line|-line)?|enable)|prettier-ignore)\b/;
+
+function memberCommentOf(
+	leading: readonly Comment[],
+	source: string,
+	start: number,
+): Position | null {
+	const comment = leading.findLast((candidate) => {
+		if (
+			parseDirective(candidate.value) !== null ||
+			TOOL_DIRECTIVE.test(candidate.value.trimStart())
+		) {
+			return false;
+		}
+		const lineStart = source.lastIndexOf("\n", candidate.start - 1) + 1;
+		return (
+			!source.slice(candidate.end, start).includes("\n") ||
+			source.slice(lineStart, candidate.start).trim() === ""
+		);
+	});
+	return comment === undefined ? null : positionAt(source, comment.start);
 }
 
 function bindingName(node: Node | null | undefined): string | null {
@@ -845,6 +869,9 @@ function collectDeclaration(
 	const comment = docCommentOf(leading, source);
 	const position = positionAt(source, start);
 	const suppressions = suppressionsOf(leading, source);
+	const memberComment = context.member
+		? (comment ?? memberCommentOf(leading, source, start))
+		: null;
 	for (const symbol of symbolsOf(node, source)) {
 		out.push({
 			...position,
@@ -854,7 +881,7 @@ function collectDeclaration(
 				context.exported ||
 				(context.topLevel && scope.exportedNames.has(symbol.name)),
 			local: context.local,
-			member: context.member,
+			memberComment,
 			suppressions,
 		});
 	}

@@ -80,7 +80,7 @@ object literal のメンバーは変数の初期化式から辿り、引数、�
 | `deprecated-without-guidance` | `completeness` | warning | false   | `exported`、`documented` | 代替先を示さない `@deprecated`                                                |
 | `single-line-doc`             | `style`        | warning | false   | `exported`、`documented` | 1行で書いたTSDoc comment                                                      |
 | `blank-line-before-tags`      | `style`        | warning | false   | `exported`、`documented` | summaryの直下に書いたblock tag                                                |
-| `member-doc`                  | `style`        | warning | false   | -                        | class、interface、type literal、object literalのメンバーに付けたTSDoc comment |
+| `member-doc`                  | `style`        | warning | false   | -                        | class、interface、type literal、object literalのメンバーの直前に付けたcomment |
 
 `correctness` は書かれたTSDocが正しいかを見る rule、`suppressions` は抑制の理由と使用状況を見る rule で、すべて既定で有効になる
 `suppressions` groupは `suppression` ruleと名前を分け、group全体と個別のruleを別々に指定できる
@@ -95,10 +95,11 @@ object literal のメンバーは変数の初期化式から辿り、引数、�
 `blank-line-before-tags` はsummaryと最初のblock tagの間に空の `*` 行を要求し、tagの並びを説明の1行下から始めさせる
 空行より下のtagは続けて並べ、summaryを持たずtagで始まるcommentは対象外にする
 
-`member-doc` はclass、interface、type literal、object literalのメンバーへ付けたTSDoc commentを報告する
-docは宣言本体だけに書き、メンバーの説明はその宣言のdocか通常のcommentへ寄せる
-enumのメンバーとnamespaceは対象外にする
-`scope` を取らず、書かれたTSDocがあるメンバーすべてを対象にする
+`member-doc` は class、interface、type literal、object literal のメンバーの直前に付けた `/** ... */`、`/* ... */`、`// ...` を報告する
+メンバーの説明が必要な場合は、宣言本体の TSDoc にまとめる
+enum のメンバーと namespace は対象外にする
+通常コメントの場合、抑制などのツール指示や直前のメンバーの行末コメントは報告しない
+`scope` は取らず、メンバーの公開範囲にかかわらず検査する
 `missing-doc` の `scope` を `all` にするとメンバーへdocを要求するため、同時には使えない
 
 TSDocが定義していないtagは `tsdoc-tag` のwarningになる

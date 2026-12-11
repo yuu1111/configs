@@ -994,15 +994,48 @@ describe("member-doc", () => {
 		expect(reported(source)).toHaveLength(5);
 	});
 
-	test("ignores the declaration itself and members without a TSDoc comment", () => {
+	test("reports line and block comments at their own positions", () => {
+		const source = [
+			"export interface UsageAccount {",
+			"\tkey: string;",
+			"\t// Display identity of a logged-in account",
+			"\tlabel?: string;",
+			"\t/* False: history only, read-only, no live quota */",
+			"\tloggedIn: boolean;",
+			"\tisDefault: boolean;",
+			"}",
+		].join("\n");
+		const findings = scanSource(source, "src/sample.ts", ["member-doc"]);
+		expect(
+			findings.map(({ rule, line, column }) => [rule, line, column]),
+		).toEqual([
+			["member-doc", 3, 2],
+			["member-doc", 5, 2],
+		]);
+	});
+
+	test("ignores declaration comments, directives, and preceding members' trailing comments", () => {
 		const source = [
 			"/** The spec */",
 			"export interface Spec {",
-			"\t// the flags",
-			"\tflags?: string[];",
+			"\tfirst: string; // Notes on the first member",
+			"\tsecond: string;",
+			"\t// @ts-expect-error: declared in two places",
+			"\tsecond: string;",
 			"}",
 		].join("\n");
 		expect(reported(source)).toEqual([]);
+	});
+
+	test("honors an explicit suppression of an ordinary member comment", () => {
+		const source = [
+			"export interface Spec {",
+			"\t// tsdoc-ignore member-doc: required by the generator",
+			"\t// Read by the generator",
+			"\tvalue: string;",
+			"}",
+		].join("\n");
+		expect(rulesOf(source, ["member-doc"])).toEqual([]);
 	});
 
 	test("ignores a declaration inside a function body", () => {

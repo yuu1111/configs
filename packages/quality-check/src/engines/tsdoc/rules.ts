@@ -345,17 +345,6 @@ function styleFindings(
 			),
 		);
 	}
-	if (enabled.includes("member-doc") && declaration.member) {
-		findings.push(
-			finding(
-				"member-doc",
-				"warning",
-				file,
-				comment,
-				`The ${declaration.kind} ${declaration.name} is a member and must not have a TSDoc comment`,
-			),
-		);
-	}
 	if (enabled.includes("blank-line-before-tags")) {
 		const separation = tagSeparationFinding(declaration, file, comment, source);
 		if (separation !== null) {
@@ -554,7 +543,11 @@ export function classifyDeclaration(
 ): Finding[] {
 	const requiresDoc =
 		scopes["missing-doc"] === "all" ? !declaration.local : declaration.exported;
-	if (declaration.comment === null && !requiresDoc) {
+	const memberComment = enabled.includes("member-doc")
+		? declaration.memberComment
+		: null;
+	const checkDoc = declaration.comment !== null || requiresDoc;
+	if (!checkDoc && memberComment === null) {
 		return [];
 	}
 	const inScope = (finding: Finding) => {
@@ -564,7 +557,22 @@ export function classifyDeclaration(
 		const scope = scopes[finding.rule] ?? DEFAULT_SCOPE;
 		return scope !== "exported" || declaration.exported;
 	};
-	const findings = checkDeclaration(declaration, file, source, enabled);
+	const findings = checkDoc
+		? checkDeclaration(declaration, file, source, enabled)
+		: [];
+	if (memberComment !== null) {
+		findings.push(
+			finding(
+				"member-doc",
+				"warning",
+				file,
+				memberComment,
+				declaration.comment === null
+					? `The ${declaration.kind} ${declaration.name} has a member comment`
+					: `The ${declaration.kind} ${declaration.name} is a member and must not have a TSDoc comment`,
+			),
+		);
+	}
 	if (declaration.suppressions.length === 0) {
 		return findings.filter(inScope);
 	}
