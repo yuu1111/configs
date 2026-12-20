@@ -39,11 +39,11 @@
 
 ## 検査する範囲
 
-opt-inのruleは、検査する宣言の広さを `scope` というruleごとのoptionで選ぶ
+対応するruleは、検査する宣言の広さを `scope` というruleごとのoptionで選ぶ
 省略すると `exported` になる
 `scope` は `rules` の中で、ruleまたはgroupへ `{ "options": { "scope": "documented" } }` と渡す
 groupへ渡したscopeは、それを受け取るruleだけに効く
-opt-inのruleだけが `scope` を受け取るため、`recommended` のままでは指定しても何も変わらない
+`missing-summary`、`multiline-summary`、`multiline-tag` は既定で有効で、`recommended` でも `scope` が効く
 
 | `scope`      | 検査する宣言                                | 受け取るrule                                |
 | ------------ | ------------------------------------------- | ------------------------------------------- |
@@ -81,12 +81,16 @@ object literal のメンバーは変数の初期化式から辿り、引数、�
 | `single-line-doc`             | `style`        | warning | false   | `exported`、`documented` | 1行で書いたTSDoc comment                                                      |
 | `blank-line-before-tags`      | `style`        | warning | false   | `exported`、`documented` | summaryの直下に書いたblock tag                                                |
 | `member-doc`                  | `style`        | warning | false   | -                        | class、interface、type literal、object literalのメンバーの直前に付けたcomment |
+| `missing-summary`             | `style`        | warning | true    | `exported`、`documented` | 要約がないTSDoc comment（タグだけの記述など）                                 |
+| `multiline-summary`           | `style`        | warning | true    | `exported`、`documented` | 複数行にわたる要約                                                            |
+| `multiline-tag`               | `style`        | warning | true    | `exported`、`documented` | 複数行にわたる `@param`、`@typeParam`、`@returns`                             |
+| `no-remarks`                  | `style`        | warning | true    | -                        | `@remarks` タグ                                                               |
 
 `correctness` は書かれたTSDocが正しいかを見る rule、`suppressions` は抑制の理由と使用状況を見る rule で、すべて既定で有効になる
 `suppressions` groupは `suppression` ruleと名前を分け、group全体と個別のruleを別々に指定できる
 旧設定と抑制directiveの互換性は [engine名の移行と互換性](../engine-contract.md#engine名の移行と互換性) にある
-`completeness` は書き足りないものを咎める rule、`style` は書いたTSDocの体裁を見る rule で、どちらもopt-inのため `rules` が `on` にするまで実行しない
-そのため `preset` の `recommended` は書かれたTSDocの構文と契約の整合だけを検査し、docの有無と体裁を要求しない
+`completeness` は不足を報告する opt-in の rule、`style` は書いたTSDocの体裁を見る rule にする
+`recommended` では、既存のTSDocについて構文と契約の整合に加え、要約の有無、要約と対象タグの行数、`@remarks` の有無を調べる
 
 `warn` と `error` はruleの重大度を変更し、opt-inのruleは先に有効にする
 
@@ -94,6 +98,15 @@ object literal のメンバーは変数の初期化式から辿り、引数、�
 
 `blank-line-before-tags` はsummaryと最初のblock tagの間に空の `*` 行を要求し、tagの並びを説明の1行下から始めさせる
 空行より下のtagは続けて並べ、summaryを持たずtagで始まるcommentは対象外にする
+
+`missing-summary` は、既存のTSDocに最初のblock tagより前の要約がない場合に報告する
+`@param` や `@returns` の説明は要約に数えず、`{@inheritDoc ...}` で継承する場合は報告しない
+TSDoc自体がない宣言は `missing-doc` が扱う
+
+`multiline-summary` は、TSDocの冒頭に書く要約を1行に制限する
+`multiline-tag` は `@param`、`@typeParam`、`@returns` の各タグを説明ごと1行に制限する 継続行を字下げしても報告する
+`no-remarks` は、公開範囲にかかわらず、宣言に付いたTSDocの `@remarks` を報告する
+`@example` の本文は複数行でもよい
 
 `member-doc` は class、interface、type literal、object literal のメンバーの直前に付けた `/** ... */`、`/* ... */`、`// ...` を報告する
 メンバーの説明が必要な場合は、宣言本体の TSDoc にまとめる

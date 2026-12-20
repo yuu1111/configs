@@ -64,7 +64,6 @@ export function describeDefinition(kind: DefinitionKind, name: string): string {
 
 /**
  * 隣り合う定義の組が空行を要求するか判定する
- * 同じ種類の変数宣言とclass propertyを並べた組だけは、まとまりとして書けるように要求しない
  *
  * @param previous - 組の前にある定義の種類
  * @param next - 組の後ろにある定義の種類
@@ -96,7 +95,6 @@ export function ruleFor(
 
 /**
  * 定義の終端と次の定義の開始の間で連続する空行の最大数を数える
- * 間にあるcommentの行は空行として数えず、空行の連続を途切れさせる
  *
  * @param source - 空行を数える対象のsource文字列
  * @param previousEnd - 直前の定義の終端offset

@@ -4487,6 +4487,165 @@
 										}
 									]
 								},
+								"missing-summary": {
+									"anyOf": [
+										{
+											"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+											"enum": [
+												"off",
+												"on",
+												"warn",
+												"error"
+											],
+											"type": "string"
+										},
+										{
+											"additionalProperties": false,
+											"properties": {
+												"level": {
+													"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+													"enum": [
+														"off",
+														"on",
+														"warn",
+														"error"
+													],
+													"type": "string"
+												},
+												"options": {
+													"additionalProperties": false,
+													"properties": {
+														"scope": {
+															"enum": [
+																"exported",
+																"documented"
+															],
+															"type": "string"
+														}
+													},
+													"type": "object"
+												}
+											},
+											"type": "object"
+										}
+									]
+								},
+								"multiline-summary": {
+									"anyOf": [
+										{
+											"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+											"enum": [
+												"off",
+												"on",
+												"warn",
+												"error"
+											],
+											"type": "string"
+										},
+										{
+											"additionalProperties": false,
+											"properties": {
+												"level": {
+													"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+													"enum": [
+														"off",
+														"on",
+														"warn",
+														"error"
+													],
+													"type": "string"
+												},
+												"options": {
+													"additionalProperties": false,
+													"properties": {
+														"scope": {
+															"enum": [
+																"exported",
+																"documented"
+															],
+															"type": "string"
+														}
+													},
+													"type": "object"
+												}
+											},
+											"type": "object"
+										}
+									]
+								},
+								"multiline-tag": {
+									"anyOf": [
+										{
+											"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+											"enum": [
+												"off",
+												"on",
+												"warn",
+												"error"
+											],
+											"type": "string"
+										},
+										{
+											"additionalProperties": false,
+											"properties": {
+												"level": {
+													"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+													"enum": [
+														"off",
+														"on",
+														"warn",
+														"error"
+													],
+													"type": "string"
+												},
+												"options": {
+													"additionalProperties": false,
+													"properties": {
+														"scope": {
+															"enum": [
+																"exported",
+																"documented"
+															],
+															"type": "string"
+														}
+													},
+													"type": "object"
+												}
+											},
+											"type": "object"
+										}
+									]
+								},
+								"no-remarks": {
+									"anyOf": [
+										{
+											"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+											"enum": [
+												"off",
+												"on",
+												"warn",
+												"error"
+											],
+											"type": "string"
+										},
+										{
+											"additionalProperties": false,
+											"properties": {
+												"level": {
+													"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+													"enum": [
+														"off",
+														"on",
+														"warn",
+														"error"
+													],
+													"type": "string"
+												}
+											},
+											"type": "object"
+										}
+									]
+								},
 								"orphan-doc": {
 									"anyOf": [
 										{
@@ -5254,6 +5413,165 @@
 																	}
 																},
 																"type": "object"
+															}
+														},
+														"type": "object"
+													}
+												]
+											},
+											"missing-summary": {
+												"anyOf": [
+													{
+														"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+														"enum": [
+															"off",
+															"on",
+															"warn",
+															"error"
+														],
+														"type": "string"
+													},
+													{
+														"additionalProperties": false,
+														"properties": {
+															"level": {
+																"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+																"enum": [
+																	"off",
+																	"on",
+																	"warn",
+																	"error"
+																],
+																"type": "string"
+															},
+															"options": {
+																"additionalProperties": false,
+																"properties": {
+																	"scope": {
+																		"enum": [
+																			"exported",
+																			"documented"
+																		],
+																		"type": "string"
+																	}
+																},
+																"type": "object"
+															}
+														},
+														"type": "object"
+													}
+												]
+											},
+											"multiline-summary": {
+												"anyOf": [
+													{
+														"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+														"enum": [
+															"off",
+															"on",
+															"warn",
+															"error"
+														],
+														"type": "string"
+													},
+													{
+														"additionalProperties": false,
+														"properties": {
+															"level": {
+																"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+																"enum": [
+																	"off",
+																	"on",
+																	"warn",
+																	"error"
+																],
+																"type": "string"
+															},
+															"options": {
+																"additionalProperties": false,
+																"properties": {
+																	"scope": {
+																		"enum": [
+																			"exported",
+																			"documented"
+																		],
+																		"type": "string"
+																	}
+																},
+																"type": "object"
+															}
+														},
+														"type": "object"
+													}
+												]
+											},
+											"multiline-tag": {
+												"anyOf": [
+													{
+														"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+														"enum": [
+															"off",
+															"on",
+															"warn",
+															"error"
+														],
+														"type": "string"
+													},
+													{
+														"additionalProperties": false,
+														"properties": {
+															"level": {
+																"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+																"enum": [
+																	"off",
+																	"on",
+																	"warn",
+																	"error"
+																],
+																"type": "string"
+															},
+															"options": {
+																"additionalProperties": false,
+																"properties": {
+																	"scope": {
+																		"enum": [
+																			"exported",
+																			"documented"
+																		],
+																		"type": "string"
+																	}
+																},
+																"type": "object"
+															}
+														},
+														"type": "object"
+													}
+												]
+											},
+											"no-remarks": {
+												"anyOf": [
+													{
+														"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+														"enum": [
+															"off",
+															"on",
+															"warn",
+															"error"
+														],
+														"type": "string"
+													},
+													{
+														"additionalProperties": false,
+														"properties": {
+															"level": {
+																"description": "off disables the rule, on keeps its default severity, and warn or error overrides the severity.",
+																"enum": [
+																	"off",
+																	"on",
+																	"warn",
+																	"error"
+																],
+																"type": "string"
 															}
 														},
 														"type": "object"

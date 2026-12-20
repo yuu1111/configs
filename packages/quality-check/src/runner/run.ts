@@ -213,8 +213,6 @@ function exclusionPatterns(paths: readonly string[]): string[] {
 /**
  * 上書きがあるときfileごとのrule選択でfileを分けて検出engineを起動し 報告をまとめる
  *
- * 上書きが無ければ全fileを1回で検査する 同じrule選択になるfileは1回の起動にまとめる
- *
  * @param name - 起動する検出engine名
  * @param engine - 検出engineの実装
  * @param configured - engineのsectionが持つ起動条件
@@ -408,9 +406,6 @@ function baselineForEngine(
 
 /**
  * 設定で有効なengineを起動する
- *
- * 子プロセスのengineを先にすべて起動し、その間にin-processのengineを順に走らせる
- * in-processのengineは同期処理で他のengineを待たせるため、子プロセスより後に始める
  *
  * @param options - 設定とrunnerを持つ実行条件
  * @returns 設定の並びに揃えたengineごとの実行結果

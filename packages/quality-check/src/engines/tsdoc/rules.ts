@@ -323,6 +323,7 @@ function tagSeparationFinding(
  * @param file - 指摘に載せるfileのpath
  * @param source - 宣言を切り出したsource文字列
  * @param comment - 検査するTSDoc comment
+ * @param parsed - TSDocの解析結果
  * @param enabled - 実行するopt-in ruleの識別子一覧
  * @returns 体裁の指摘一覧
  */
@@ -331,6 +332,7 @@ function styleFindings(
 	file: string,
 	source: string,
 	comment: DocComment,
+	parsed: TsdocResult,
 	enabled: readonly OptInRuleId[],
 ): Finding[] {
 	const findings: Finding[] = [];
@@ -350,6 +352,50 @@ function styleFindings(
 		if (separation !== null) {
 			findings.push(separation);
 		}
+	}
+	if (!parsed.hasSummary) {
+		findings.push(
+			finding(
+				"missing-summary",
+				"warning",
+				file,
+				comment,
+				`${declaration.name} has no TSDoc summary`,
+			),
+		);
+	}
+	if (parsed.multilineSummary !== undefined) {
+		findings.push(
+			finding(
+				"multiline-summary",
+				"warning",
+				file,
+				positionAt(source, comment.start + parsed.multilineSummary),
+				`${declaration.name} has a TSDoc summary that spans multiple lines`,
+			),
+		);
+	}
+	if (parsed.remarksPosition !== undefined) {
+		findings.push(
+			finding(
+				"no-remarks",
+				"warning",
+				file,
+				positionAt(source, comment.start + parsed.remarksPosition),
+				"TSDoc must not contain @remarks",
+			),
+		);
+	}
+	for (const tag of parsed.multilineTags) {
+		findings.push(
+			finding(
+				"multiline-tag",
+				"warning",
+				file,
+				positionAt(source, comment.start + tag.position),
+				`The ${tag.name} tag must fit on one line`,
+			),
+		);
 	}
 	return findings;
 }
@@ -379,7 +425,14 @@ function checkDeclaration(
 		];
 	}
 	const parsed = parseTsdoc(comment.text);
-	const findings = styleFindings(declaration, file, source, comment, enabled);
+	const findings = styleFindings(
+		declaration,
+		file,
+		source,
+		comment,
+		parsed,
+		enabled,
+	);
 	for (const issue of parsed.issues) {
 		const position = positionAt(source, comment.start + issue.position);
 		const syntaxError = !TAG_MESSAGE_IDS.has(issue.messageId);
@@ -523,9 +576,6 @@ export function promoteFindings(
 
 /**
  * 宣言の指摘へ抑制commentとscopeを適用する
- *
- * ruleごとのscopeが検査する宣言を選ぶ exportedのときは公開surfaceの宣言だけが対象になる
- * scopeを取らないruleは書かれたTSDocが正しいかだけを見て docがある宣言すべてを対象にする
  *
  * @param declaration - 検査する宣言
  * @param file - 指摘に載せるfileのpath

@@ -7,6 +7,10 @@ export const RULE_IDS = [
 	"member-doc",
 	"missing-doc",
 	"missing-returns",
+	"missing-summary",
+	"multiline-summary",
+	"multiline-tag",
+	"no-remarks",
 	"orphan-doc",
 	"param-mismatch",
 	"param-order",
@@ -52,10 +56,6 @@ export const FILE_EXTENSIONS = [".cts", ".mts", ".ts", ".tsx"] as const;
 
 /**
  * ruleが検査する宣言の広さ
- *
- * - exported — 公開surfaceの宣言だけを対象にする
- * - documented — 上に加えて docがある宣言すべてを対象にする `missing-doc` は取らない
- * - all — 関数本体の外にある宣言すべてへdocを要求する `missing-doc` だけが取る
  */
 export const SCOPES = ["exported", "documented", "all"] as const;
 
@@ -77,6 +77,9 @@ export const RULE_OPTIONS = {
 	"deprecated-without-guidance": { scope: SCOPES },
 	"missing-doc": { scope: ["exported", "all"] },
 	"missing-returns": { scope: SCOPES },
+	"missing-summary": { scope: ["exported", "documented"] },
+	"multiline-summary": { scope: ["exported", "documented"] },
+	"multiline-tag": { scope: ["exported", "documented"] },
 	"param-order": { scope: SCOPES },
 	"param-untagged": { scope: SCOPES },
 	"single-line-doc": { scope: SCOPES },
@@ -131,5 +134,13 @@ export const RULE_GROUPS = {
 		"param-untagged",
 		"type-param-untagged",
 	],
-	style: ["blank-line-before-tags", "member-doc", "single-line-doc"],
+	style: [
+		"blank-line-before-tags",
+		"member-doc",
+		"missing-summary",
+		"multiline-summary",
+		"multiline-tag",
+		"no-remarks",
+		"single-line-doc",
+	],
 } as const satisfies Record<string, readonly RuleId[]>;

@@ -317,8 +317,6 @@ function readTargetOps(
 /**
  * rulesの値をruleへの操作の列へ読み取る
  *
- * presetで全体を選び groupでまとめて重ね rule名で1つだけ重ねる 具体的な指定が勝つ
- *
  * @param value - rulesの値
  * @param field - errorメッセージへ載せる位置
  * @param name - 語彙を引くengine名

@@ -741,8 +741,6 @@ function collectFunctionBody(
 
 /**
  * 式が持つ関数本体と class と object literal のメンバーへ降りる
- *
- * object literal は引数や配列や wrapper の内側にも書けるため、値を包む式も辿る
  */
 function collectExpression(
 	node: Node | null | undefined,
@@ -838,9 +836,6 @@ function collectMembers(
 
 /**
  * file先頭のTSDocをfile-level documentationとして扱うかを返す
- *
- * 通常のfile-level TSDocは後続のcommentや宣言から空行で区切る
- * `@packageDocumentation` は標準的なfile-level markerなので空行を必須にしない
  */
 function isFileLevelDoc(comment: DocComment, source: string): boolean {
 	if (source.slice(0, comment.start).trim().length > 0) {

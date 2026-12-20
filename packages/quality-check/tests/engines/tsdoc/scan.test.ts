@@ -5,6 +5,27 @@ import {
 } from "../../../src/engines/tsdoc/rule-ids";
 import { scanSource } from "../../../src/engines/tsdoc/scan";
 
+const tagsOnlyDoc = [
+	"/**",
+	" * @param scope - 同一RP originのPOST requestの状態",
+	" * @param options - 操作、provider、取得項目、戻り先",
+	" * @returns issuerへの移動先と専用flow Cookie 失敗時は`AccountOperationError`を投げる",
+	" */",
+	"export function start(scope: object, options: object): object {",
+	"	return { scope, options };",
+	"}",
+].join("\n");
+
+const multilineTagDoc = [
+	"/** hogehoge",
+	" *",
+	" * @param aaa - bbb",
+	" * ccc",
+	" * @returns aaa",
+	" */",
+	"export function run(aaa: string): string { return aaa; }",
+].join("\n");
+
 function rulesOf(
 	source: string,
 	enabled: readonly OptInRuleId[] = [],
@@ -15,6 +36,87 @@ function rulesOf(
 }
 
 describe("tsdoc checks", () => {
+	test("reports a tag continuation regardless of indentation", () => {
+		expect(scanSource(multilineTagDoc, "src/sample.ts")).toMatchObject([
+			{ rule: "multiline-tag", line: 4, column: 4 },
+		]);
+		const indented = multilineTagDoc.replace(" * ccc", " *   ccc");
+		expect(rulesOf(indented, OPT_IN_RULE_IDS)).toEqual(["multiline-tag"]);
+		const singleLine = multilineTagDoc.replace("bbb\n * ccc", "bbb ccc");
+		expect(rulesOf(singleLine, OPT_IN_RULE_IDS)).toEqual([]);
+	});
+
+	test.each(["@typeParam T - type", "@returns result"])(
+		"checks a continuation under %s",
+		(tag) => {
+			const source = [
+				"/** Summary",
+				" *",
+				` * ${tag}`,
+				" * continuation",
+				" */",
+				"export function run<T>(): T { throw new Error(); }",
+			].join("\n");
+			expect(rulesOf(source)).toEqual(["multiline-tag"]);
+		},
+	);
+
+	test("reports a multiline summary but allows multiline examples", () => {
+		const summary = [
+			"/**",
+			" * hogehoge",
+			" * second summary line",
+			" *",
+			" * @example An example",
+			" * on multiple lines",
+			" */",
+			"export const value = 1;",
+		].join("\n");
+		expect(scanSource(summary, "src/sample.ts")).toMatchObject([
+			{ rule: "multiline-summary", line: 3, column: 4 },
+		]);
+		expect(
+			rulesOf(summary.replace(" * second summary line\n", ""), OPT_IN_RULE_IDS),
+		).toEqual([]);
+	});
+
+	test("rejects @remarks by default but allows disabling the rule", () => {
+		const source = [
+			"/** hogehoge",
+			" *",
+			" * @remarks Additional details",
+			" */",
+			"function run(): void {}",
+		].join("\n");
+		expect(scanSource(source, "src/sample.ts")).toMatchObject([
+			{ rule: "no-remarks", line: 3, column: 4 },
+		]);
+		expect(scanSource(source, "src/sample.ts", [], ["no-remarks"])).toEqual([]);
+	});
+
+	test("reports a TSDoc with only parameter and return tags", () => {
+		expect(rulesOf(tagsOnlyDoc)).toEqual(["missing-summary"]);
+		const withSummary = tagsOnlyDoc.replace(
+			"/**\n",
+			"/**\n * アカウント操作を開始する\n *\n",
+		);
+		expect(rulesOf(withSummary, OPT_IN_RULE_IDS)).toEqual([]);
+	});
+
+	test("does not count a label as a summary", () => {
+		const source = "/** {@label VALUE} */\nexport const value = 1;";
+		expect(rulesOf(source)).toEqual(["missing-summary"]);
+		expect(rulesOf(source.replace("/** ", "/** Summary\n * "))).toEqual([]);
+	});
+
+	test.each(["{@inheritDoc Other}", "{@link Other}"])(
+		"accepts %s as a summary",
+		(summary) => {
+			const source = `/** ${summary} */\nexport const value = 1;`;
+			expect(rulesOf(source)).toEqual([]);
+		},
+	);
+
 	test("accepts a documented export", () => {
 		const source = [
 			"/** Runs the task",
@@ -92,7 +194,7 @@ describe("tsdoc checks", () => {
 		).toEqual([]);
 	});
 
-	test("accepts tags without a summary", () => {
+	test("does not require a blank line when a TSDoc starts with a tag", () => {
 		const source = [
 			"/**",
 			" * @param value - the value to read",
@@ -100,7 +202,12 @@ describe("tsdoc checks", () => {
 			"export function read(value: number): void {}",
 		].join("\n");
 		expect(
-			scanSource(source, "src/sample.ts", ["blank-line-before-tags"]),
+			scanSource(
+				source,
+				"src/sample.ts",
+				["blank-line-before-tags"],
+				["missing-summary"],
+			),
 		).toEqual([]);
 	});
 
@@ -175,7 +282,8 @@ describe("tsdoc checks", () => {
 	test("does not report a multi-line TSDoc comment as a single line", () => {
 		const source = [
 			"/** Runs the task",
-			" * and returns nothing",
+			" *",
+			" * @example run()",
 			" */",
 			"export function run(): void {}",
 		].join("\n");
@@ -261,7 +369,6 @@ describe("tsdoc checks", () => {
 	test("checks the TSDoc of a class member", () => {
 		const source = [
 			"/** Runs the task",
-			" * and waits",
 			" */",
 			"export class Runner {",
 			"\t/** Runs the member",
@@ -277,7 +384,6 @@ describe("tsdoc checks", () => {
 	test("checks the contract of a class member under documented", () => {
 		const source = [
 			"/** Runs the task",
-			" * and waits",
 			" */",
 			"export class Runner {",
 			"\t/** Runs the member",
@@ -299,7 +405,6 @@ describe("tsdoc checks", () => {
 	test("keeps the contract rules off a class member by default", () => {
 		const source = [
 			"/** Runs the task",
-			" * and waits",
 			" */",
 			"export class Runner {",
 			"\t/** Runs the member",
@@ -315,7 +420,6 @@ describe("tsdoc checks", () => {
 	test("keeps a single-line doc on a member by default", () => {
 		const source = [
 			"/** Runs the task",
-			" * and waits",
 			" */",
 			"export class Runner {",
 			"\t/** Runs the member */",
@@ -328,7 +432,6 @@ describe("tsdoc checks", () => {
 	test("checks a single-line doc on a member under the documented scope", () => {
 		const source = [
 			"/** Runs the task",
-			" * and waits",
 			" */",
 			"export class Runner {",
 			"\t/** Runs the member */",
