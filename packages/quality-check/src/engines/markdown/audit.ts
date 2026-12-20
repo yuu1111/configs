@@ -84,11 +84,7 @@ export interface Fence {
  * 文書内の1行が属する領域
  */
 export type MarkdownRegion =
-	| "body"
-	| "fence"
-	| "fence-close"
-	| "fence-open"
-	| "frontmatter";
+	"body" | "fence" | "fence-close" | "fence-open" | "frontmatter";
 
 /**
  * 文書内の1行と、その行が属する領域

@@ -69,12 +69,7 @@ afterAll(() => {
 });
 
 type Preset =
-	| "base"
-	| "bun"
-	| "react"
-	| "library"
-	| "declaration-only"
-	| "webworker";
+	"base" | "bun" | "react" | "library" | "declaration-only" | "webworker";
 
 function showConfig(preset: Preset, overrides: Record<string, unknown> = {}) {
 	const configPath = resolve(
